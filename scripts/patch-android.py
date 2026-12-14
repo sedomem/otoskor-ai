@@ -246,6 +246,15 @@ def main():
                        r'            android:value="${admobAppId}" />\n', m, count=1)
         if n == 0:
             errors.append("<application> etiketi bulunamadi")
+    # AdMob (play-services-ads-lite) ve Firebase (measurement-api) ayni AD_SERVICES_CONFIG property'sini tanimlar -> manifest merger cakismasi
+    if "android.adservices.AD_SERVICES_CONFIG" not in m:
+        if "xmlns:tools=" not in m:
+            m = re.sub(r"<manifest\b", '<manifest xmlns:tools="http://schemas.android.com/tools"', m, count=1)
+        m, n2 = re.subn(r"(<application\b[^>]*>)",
+                        r'\1\n        <property android:name="android.adservices.AD_SERVICES_CONFIG"'
+                        r' android:resource="@xml/gma_ad_services_config" tools:replace="android:resource" />\n', m, count=1)
+        if n2 == 0:
+            errors.append("AD_SERVICES_CONFIG property eklenemedi")
     write(manifest, m)
     try:
         ET.parse(manifest)
