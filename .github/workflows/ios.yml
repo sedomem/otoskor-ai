@@ -1,0 +1,275 @@
+name: Build iOS
+
+# Android hattindan AYRI ve yalniz elle (workflow_dispatch) calisir: Android build'ini etkilemez.
+#
+# Repo SECRET'lari (hepsi VARSA imzali arsiv + TestFlight yuklemesi; biri bile YOKSA yalniz simulator derlemesi):
+#   APPLE_TEAM_ID                 10 karakterli Team ID
+#   IOS_CERT_P12_BASE64           "Apple Distribution" sertifikasi (.p12) base64
+#   IOS_CERT_PASSWORD             .p12 sifresi
+#   IOS_PROVISION_PROFILE_BASE64  App Store tipi provisioning profile (.mobileprovision) base64, bundle id: com.otoskor.ai
+#   ASC_KEY_ID                    App Store Connect API anahtari kimligi
+#   ASC_ISSUER_ID                 App Store Connect Issuer ID
+#   ASC_KEY_P8_BASE64             AuthKey_XXXX.p8 dosyasinin base64'u
+# Opsiyonel repo VARIABLE'lari: ADMOB_IOS_APP_ID (bos = Google TEST kimligi), IOS_ATT_TRACKING (0|1, varsayilan 0)
+# Adim adim kurulum: mobile/IOS_KURULUM.md
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  BUNDLE_ID: com.otoskor.ai
+
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Toolchain info
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          node -v
+          command -v pod >/dev/null || brew install cocoapods
+          pod --version
+
+      # Imzalama bilgileri tam mi? Sifre/anahtar degerleri log'a yazilmaz, yalniz eksik ISIMLER.
+      - name: Detect signing configuration
+        id: sign
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          IOS_CERT_P12_BASE64: ${{ secrets.IOS_CERT_P12_BASE64 }}
+          IOS_CERT_PASSWORD: ${{ secrets.IOS_CERT_PASSWORD }}
+          IOS_PROVISION_PROFILE_BASE64: ${{ secrets.IOS_PROVISION_PROFILE_BASE64 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: |
+          set +x
+          missing=""
+          for v in APPLE_TEAM_ID IOS_CERT_P12_BASE64 IOS_CERT_PASSWORD IOS_PROVISION_PROFILE_BASE64 ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8_BASE64; do
+            [ -n "${!v}" ] || missing="$missing $v"
+          done
+          if [ -z "$missing" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "Imzalama secret'lari tam: imzali arsiv + TestFlight yuklemesi yapilacak."
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Eksik secret(lar):$missing -> yalnizca SIMULATOR derlemesi yapilacak (mobile/IOS_KURULUM.md)."
+          fi
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          npm ls --depth=0
+
+      - name: Prepare web content
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+          cp manifest.json www/ 2>/dev/null || true
+          cp sw.js www/ 2>/dev/null || true
+          cmp index.html www/index.html
+
+      - name: Capacitor add and sync (iOS)
+        run: |
+          npx --no-install cap add ios
+          npx --no-install cap sync ios
+
+      - name: Install signing assets
+        id: assets
+        if: steps.sign.outputs.ready == 'true'
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          IOS_CERT_P12_BASE64: ${{ secrets.IOS_CERT_P12_BASE64 }}
+          IOS_CERT_PASSWORD: ${{ secrets.IOS_CERT_PASSWORD }}
+          IOS_PROVISION_PROFILE_BASE64: ${{ secrets.IOS_PROVISION_PROFILE_BASE64 }}
+        run: |
+          set +x
+          KC="$RUNNER_TEMP/otoskor-signing.keychain-db"
+          KCPW="$(uuidgen)"
+          echo "::add-mask::$KCPW"
+          security create-keychain -p "$KCPW" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$KCPW" "$KC"
+          printf '%s' "$IOS_CERT_P12_BASE64" | tr -d ' \r\n' | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security import "$RUNNER_TEMP/cert.p12" -P "$IOS_CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KC" >/dev/null
+          security set-key-partition-list -S apple-tool:,apple: -k "$KCPW" "$KC" >/dev/null
+          EXISTING_KCS="$(security list-keychains -d user | tr -d '"')"
+          # shellcheck disable=SC2086  # bilincli kelime bolme: her keychain yolu ayri arguman
+          security list-keychains -d user -s "$KC" $EXISTING_KCS
+          rm -f "$RUNNER_TEMP/cert.p12"
+
+          printf '%s' "$IOS_PROVISION_PROFILE_BASE64" | tr -d ' \r\n' | base64 --decode > "$RUNNER_TEMP/profile.mobileprovision"
+          security cms -D -i "$RUNNER_TEMP/profile.mobileprovision" > "$RUNNER_TEMP/profile.plist"
+          PB=/usr/libexec/PlistBuddy
+          UUID=$($PB -c "Print :UUID" "$RUNNER_TEMP/profile.plist")
+          NAME=$($PB -c "Print :Name" "$RUNNER_TEMP/profile.plist")
+          APPID=$($PB -c "Print :Entitlements:application-identifier" "$RUNNER_TEMP/profile.plist")
+          PTEAM=$($PB -c "Print :TeamIdentifier:0" "$RUNNER_TEMP/profile.plist")
+          if [ "$APPID" != "$APPLE_TEAM_ID.$BUNDLE_ID" ] || [ "$PTEAM" != "$APPLE_TEAM_ID" ]; then
+            echo "::error::Provisioning profile $APPLE_TEAM_ID.$BUNDLE_ID ile eslesmiyor (profildeki: $APPID)"; exit 1
+          fi
+          if $PB -c "Print :ProvisionedDevices" "$RUNNER_TEMP/profile.plist" >/dev/null 2>&1; then
+            echo "::error::Bu profil App Store tipi degil (cihaz listeli). 'App Store' dagitim profili olusturun."; exit 1
+          fi
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          cp "$RUNNER_TEMP/profile.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$UUID.mobileprovision"
+          {
+            echo "keychain=$KC"
+            echo "profile_name=$NAME"
+            echo "profile_uuid=$UUID"
+          } >> "$GITHUB_OUTPUT"
+          echo "Profil yuklendi: $NAME"
+
+      - name: Patch iOS project
+        env:
+          IOS_BUILD_NUMBER: ${{ github.run_number }}
+          IOS_MARKETING_VERSION: '1.0'
+          ADMOB_IOS_APP_ID: ${{ vars.ADMOB_IOS_APP_ID }}
+          IOS_ATT_TRACKING: ${{ vars.IOS_ATT_TRACKING }}
+          IOS_SIGN_MANUAL: ${{ steps.sign.outputs.ready == 'true' && '1' || '0' }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          IOS_PROFILE_NAME: ${{ steps.assets.outputs.profile_name }}
+        run: |
+          python3 scripts/patch-ios.py
+          if [ -z "$ADMOB_IOS_APP_ID" ]; then
+            echo "::warning::ADMOB_IOS_APP_ID tanimli degil: Google TEST reklam kimligi kullaniliyor."
+          fi
+
+      # ---------- A) Imzali: arsivle, disa aktar, TestFlight'a yukle ----------
+      - name: Archive (signed)
+        if: steps.sign.outputs.ready == 'true'
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          KC: ${{ steps.assets.outputs.keychain }}
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            OTHER_CODE_SIGN_FLAGS="--keychain $KC"
+
+      - name: Export IPA (signed)
+        if: steps.sign.outputs.ready == 'true'
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          PROFILE_NAME: ${{ steps.assets.outputs.profile_name }}
+        run: |
+          set -o pipefail
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>signingCertificate</key><string>Apple Distribution</string>
+            <key>provisioningProfiles</key>
+            <dict><key>$BUNDLE_ID</key><string>$PROFILE_NAME</string></dict>
+            <key>uploadSymbols</key><true/>
+            <key>stripSwiftSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict>
+          </plist>
+          EOF
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist"
+          mkdir -p dist
+          cp "$RUNNER_TEMP/export/App.ipa" "dist/otoskor-ios-${{ github.run_number }}.ipa"
+          ls -lh dist
+
+      - name: Upload IPA artifact (manual fallback via Transporter app)
+        if: steps.sign.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: otoskor-ios-${{ github.run_number }}-ipa
+          path: dist/otoskor-ios-*.ipa
+          retention-days: 14
+          if-no-files-found: error
+
+      # altool: Xcode ile gelir, ek kurulum gerektirmez; API anahtari ile kimlik dogrular.
+      - name: Upload to TestFlight
+        if: steps.sign.outputs.ready == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: |
+          set +x
+          mkdir -p "$HOME/.private_keys"
+          printf '%s' "$ASC_KEY_P8_BASE64" | tr -d ' \r\n' | base64 --decode > "$HOME/.private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          chmod 600 "$HOME/.private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          xcrun altool --upload-app --type ios \
+            -f "dist/otoskor-ios-${{ github.run_number }}.ipa" \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+
+      # ---------- B) Imzasiz: yalnizca simulator derlemesi (projenin derlendigini dogrular) ----------
+      - name: Build for Simulator (unsigned)
+        if: steps.sign.outputs.ready != 'true'
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Verify simulator build output
+        if: steps.sign.outputs.ready != 'true'
+        run: |
+          APP=$(find "$RUNNER_TEMP/DerivedData/Build/Products" -maxdepth 2 -name 'App.app' | head -n 1)
+          test -d "$APP" || { echo "::error::App.app uretilmedi"; exit 1; }
+          PB=/usr/libexec/PlistBuddy
+          test "$($PB -c 'Print :CFBundleIdentifier' "$APP/Info.plist")" = "$BUNDLE_ID"
+          echo "CFBundleVersion  = $($PB -c 'Print :CFBundleVersion' "$APP/Info.plist")"
+          echo "GADApplicationIdentifier = $($PB -c 'Print :GADApplicationIdentifier' "$APP/Info.plist")"
+          $PB -c 'Print :NSCameraUsageDescription' "$APP/Info.plist" >/dev/null
+          $PB -c 'Print :NSUserTrackingUsageDescription' "$APP/Info.plist" >/dev/null
+          test -f "$APP/PrivacyInfo.xcprivacy" || { echo "::error::PrivacyInfo.xcprivacy pakete girmedi"; exit 1; }
+          test -f "$APP/Assets.car" || { echo "::error::Assets.car (ikon/splash) yok"; exit 1; }
+          echo "Simulator derlemesi dogrulandi."
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### iOS"
+            echo ""
+            if [ "${{ steps.sign.outputs.ready }}" = "true" ]; then
+              echo "Mod: **imzali arsiv + TestFlight yuklemesi** (build ${{ github.run_number }})"
+            else
+              echo "Mod: **yalniz simulator derlemesi** (imzalama secret'lari eksik, bkz. mobile/IOS_KURULUM.md)"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Cleanup signing assets
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/otoskor-signing.keychain-db" 2>/dev/null || true
+          rm -rf "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/.private_keys" \
+                 "$RUNNER_TEMP/profile.mobileprovision" "$RUNNER_TEMP/profile.plist" "$RUNNER_TEMP/cert.p12"
