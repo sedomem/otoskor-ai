@@ -205,13 +205,7 @@ def main():
         ag, n = re.subn(r'(versionName\s+"[^"]*"\n)', lambda m: m.group(1) + placeholder, ag, count=1)
         if n == 0:
             errors.append("defaultConfig icine manifestPlaceholders eklenemedi")
-    # Firebase (mevcut calisan build'deki davranis korunur)
-    if "firebase-messaging" not in ag:
-        ag, n = re.subn(r"(\ndependencies\s*\{\n)",
-                        r'\1    implementation "com.google.firebase:firebase-messaging:23.4.0"\n'
-                        r'    implementation "com.google.firebase:firebase-analytics:21.5.0"\n', ag, count=1)
-        if n == 0:
-            errors.append("app/build.gradle dependencies blogu bulunamadi")
+    # Firebase Analytics / Messaging EKLENMEZ: uygulama kullanmiyor (gizlilik + gereksiz bildirim izni)
     write(app_gradle, ag)
     log("ok: app/build.gradle (admobAppId=%s)" % admob)
     # google-services eklentisi: Capacitor 5.7 sablonu classpath'i (4.3.15) ve kosullu `apply plugin` satirini

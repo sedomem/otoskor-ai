@@ -53,18 +53,20 @@ footer{text-align:center;font-size:13px;color:#777;margin-top:40px;padding-top:2
   <div class="box"><strong>Kısaca:</strong> Yüklediğiniz araç fotoğrafları ve yazdığınız metinler yalnızca analiz için yapay zekâ sağlayıcılarına iletilir; bizim sunucumuzda kalıcı olarak saklanmaz. Analiz geçmişiniz cihazınızda tutulur. Hesabınızı uygulamadan (Ayarlar → Profil → Hesabı Sil) silebilirsiniz.</div>
 
   <h2>1. Veri Sorumlusu</h2>
-  <p>Veri sorumlusu OtoSkor AI’nin geliştiricisidir (şahıs). İletişim: <a href="mailto:sedomem@gmail.com">sedomem@gmail.com</a>.</p>
+  <p>Veri sorumlusu OtoSkor AI’nin geliştiricisidir (şahıs; Google Play’de “Kortbul” geliştirici adıyla yayımlanır). İletişim: <a href="mailto:sedomem@gmail.com">sedomem@gmail.com</a>.</p>
 
   <h2>2. İşlenen Veriler</h2>
   <ul>
     <li><strong>Hesap bilgileri (Firebase Authentication):</strong> E-posta ile giriş yaparsanız e-posta adresiniz ve şifreniz (şifre Firebase tarafından özetlenerek/hash saklanır; biz düz metin görmeyiz). “Misafir” girişte e-posta alınmaz; rastgele bir anonim kullanıcı kimliği (uid) oluşturulur. Misafir hesabı daha sonra e-postaya yükseltirseniz aynı uid ve haklarınız korunur.</li>
     <li><strong>Analiz içeriği:</strong> Analiz için girdiğiniz araç bilgileri/metinler ve yüklediğiniz araç fotoğrafları. Bunlar yalnızca analiz isteğiniz sırasında sunucumuz üzerinden yapay zekâ sağlayıcılarına iletilir ve sunucumuzda kalıcı olarak saklanmaz.</li>
     <li><strong>Hak/bakiye kayıtları (Cloudflare KV):</strong> Hesabınıza bağlı analiz hakkı bakiyeniz, günlük reklam ödülü sayaçları ve kötüye kullanımı önleyen kısa ömürlü istek sayaçları (kullanıcı kimliği ve/veya IP adresinin tek yönlü özeti bazlı).</li>
+    <li><strong>Ad (isteğe bağlı):</strong> E-posta ile kayıt olurken veya profilde girdiğiniz ad (Firebase hesabınızda tutulur).</li>
+    <li><strong>Sonuç bildirimleri:</strong> “Sonucu bildir” ile gönderdiğiniz sorun türü, isteğe bağlı açıklamanız, ilgili araç bilgisi (marka/model/yıl, puan) ve kullanıcı kimliğinizin tek yönlü özeti. Yapay zekâ çıktılarını iyileştirmek için 90 gün saklanır, sonra otomatik silinir.</li>
     <li><strong>Satın alma:</strong> Uygulamada şu an ücretli satın alma yoktur; ödeme bilgisi toplanmaz.</li>
     <li><strong>Reklam verileri:</strong> Ödüllü video izlediğinizde ve uygulama içinde şerit reklam gösterildiğinde Google AdMob; cihazınızın reklam kimliğini ve reklam etkileşimlerini işleyebilir.</li>
     <li><strong>Cihazda tutulanlar:</strong> Analiz geçmişiniz ve uygulama tercihleriniz cihazınızın yerel depolamasında kalır; sunucularımıza yüklenmez. Uygulamayı silerseniz bu veriler de silinir.</li>
   </ul>
-  <p>Konum, rehber, mikrofon verisi toplamayız. Kamera/galeri erişimi yalnızca sizin seçtiğiniz fotoğrafı yüklemek içindir.</p>
+  <p>Hassas konum, rehber ve mikrofon verisi toplamayız. Google AdMob, reklam gösterimi için IP adresinizden yaklaşık konumunuzu tahmin edebilir. Kamera/galeri erişimi yalnızca sizin seçtiğiniz fotoğrafı yüklemek içindir.</p>
   <p><strong>Uyarı:</strong> Fotoğraflarda plaka, yüz, kimlik/ruhsat belgesi gibi kişisel bilgilerin görünmemesine özen gösterin; analiz için gerekli değildir.</p>
 
   <h2>3. İşleme Amaçları ve Hukuki Sebepler</h2>
@@ -84,7 +86,6 @@ footer{text-align:center;font-size:13px;color:#777;margin-top:40px;padding-top:2
     <tr><td>Google Gemini API</td><td>Yapay zekâ analizi (öncelikli sağlayıcı)</td><td>Analiz metni ve fotoğrafları</td></tr>
     <tr><td>Anthropic (isteğe bağlı, yedek)</td><td>Yapay zekâ analizi; yalnızca diğer sağlayıcılar başarısız olursa ve yapılandırılmışsa</td><td>Analiz metni ve fotoğrafları</td></tr>
     <tr><td>Google AdMob</td><td>Ödüllü video ve şerit reklam, reklam izin formu</td><td>Reklam kimliği, cihaz/reklam etkileşim verisi</td></tr>
-    <tr><td>Google Play / Apple App Store</td><td>Ödeme ve faturalama</td><td>Ödeme verilerinizi bu mağazalar işler; biz görmeyiz</td></tr>
   </table></div>
   <p>Yapay zekâ sağlayıcıları sırayla denenir (önce Google Gemini, ardından Cloudflare Workers AI, yapılandırılmışsa Anthropic). Analizinizi hangisinin yanıtladığı uygulamada görünebilir.</p>
   <div class="box"><strong>Önemli:</strong> Google Gemini API’nin ücretsiz (ücretsiz katman) hizmetinde Google, gönderilen içeriği ve üretilen yanıtları ürünlerini ve makine öğrenmesi teknolojilerini geliştirmek için kullanabilir ve içerikler, hesap/API anahtarı bilgisinden ayrıştırıldıktan sonra insan incelemecilerce okunabilir (Gemini API Ek Hizmet Şartları). Bu nedenle fotoğraf ve metinlerinize başkasına ait kişisel veri (plaka, yüz, kimlik belgesi vb.) koymayın. Cloudflare, Workers AI’da işlenen müşteri içeriğini yapay zekâ modellerini eğitmek için kullanmadığını belirtir.</div>
@@ -94,6 +95,7 @@ footer{text-align:center;font-size:13px;color:#777;margin-top:40px;padding-top:2
   <ul>
     <li><strong>Analiz fotoğrafları/metinleri:</strong> Sunucumuzda kalıcı saklanmaz; yalnızca isteğin işlenmesi süresince iletilir. Sağlayıcılardaki saklama o sağlayıcıların kendi şartlarına tabidir (bkz. Bölüm 4).</li>
     <li><strong>Hesap ve hak/bakiye kaydı:</strong> Hesabınız silinene kadar. Hesap silme isteğinde bu kayıtlar silinir (bkz. Bölüm 7).</li>
+    <li><strong>Sonuç bildirimleri:</strong> 90 gün; kullanıcı kimliğinin yalnızca tek yönlü özetini içerir, hesabınızla doğrudan eşleştirilemez ve süre sonunda otomatik silinir.</li>
     <li><strong>İstek sayaçları ve işlem kimlikleri:</strong> Kısa ömürlüdür (dakika/gün penceresi veya süre sınırlı), süresi dolunca otomatik silinir.</li>
     <li><strong>Cihazdaki geçmiş:</strong> Siz silene veya uygulamayı kaldırana kadar cihazınızda kalır.</li>
   </ul>
@@ -111,7 +113,7 @@ footer{text-align:center;font-size:13px;color:#777;margin-top:40px;padding-top:2
   <p>Silinmeyen veriler ve nedenleri <a href="delete-account.html">hesap silme sayfasında</a> açıklanmıştır.</p>
 
   <h2>8. Güvenlik</h2>
-  <p>Uygulama ile sunucumuz arasındaki iletişim HTTPS (TLS) ile şifrelenir. Sunucu, isteklerinizi Firebase kimlik doğrulama belirteci ile doğrular; yapay zekâ ve ödeme sağlayıcılarının anahtarları uygulamada değil sunucuda tutulur ve günlüklerde belirteç veya kişisel içerik tutulmaz. Hiçbir sistem tamamen güvenli değildir; kullanım hakkı kayıtları en iyi çaba esasıyla tutulur.</p>
+  <p>Uygulama ile sunucumuz arasındaki iletişim HTTPS (TLS) ile şifrelenir. Sunucu, isteklerinizi Firebase kimlik doğrulama belirteci ile doğrular; yapay zekâ sağlayıcılarının anahtarları uygulamada değil sunucuda tutulur ve günlüklerde belirteç veya kişisel içerik tutulmaz. Hiçbir sistem tamamen güvenli değildir; kullanım hakkı kayıtları en iyi çaba esasıyla tutulur.</p>
 
   <h2>9. Çocuklar</h2>
   <p>OtoSkor AI, araç alım-satım bağlamı nedeniyle <strong>18 yaş ve üzeri</strong> kullanıcılara yöneliktir. 13 yaşın altındaki çocuklardan bilerek kişisel veri toplamayız; böyle bir durumu fark edersek ilgili hesabı ve verileri sileriz. Çocuğunuzun uygulamayı kullandığını düşünüyorsanız bize yazın.</p>
@@ -131,7 +133,7 @@ footer{text-align:center;font-size:13px;color:#777;margin-top:40px;padding-top:2
   <h2 id="english">English Summary</h2>
   <p><em>The Turkish text above is the binding version. Last updated: 13 December 2026.</em></p>
   <ul>
-    <li><strong>What we collect:</strong> Firebase Authentication data (email and a hashed password, or an anonymous guest uid); vehicle photos and text you submit for analysis; usage-credit balances and anti-abuse counters (by uid and/or IP) in Cloudflare KV; advertising ID via Google AdMob for rewarded videos and banner ads. There are currently no in-app purchases. Analysis history stays on your device.</li>
+    <li><strong>What we collect:</strong> Firebase Authentication data (email and a hashed password, or an anonymous guest uid); vehicle photos and text you submit for analysis; usage-credit balances and anti-abuse counters (by uid and/or IP) in Cloudflare KV; advertising ID and IP-based approximate location via Google AdMob for rewarded videos and banner ads; optional display name; “Report result” submissions (reason, optional note, car make/model/year, a one-way hash of your user ID), kept 90 days. There are currently no in-app purchases. Analysis history stays on your device.</li>
     <li><strong>AI processing:</strong> Photos and text are sent via our Cloudflare Worker to AI providers (Google Gemini API first, then Cloudflare Workers AI, optionally Anthropic as a fallback). We do not store them on our server. On Gemini’s free tier, Google may use submitted content to improve its products and humans may review it, so do not submit other people’s personal data (plates, faces, ID documents).</li>
     <li><strong>Transfers abroad:</strong> These providers operate outside Türkiye. The app shows what is sent and to whom and asks for your consent before analysis.</li>
     <li><strong>Retention:</strong> Account and credit records until you delete your account; short-lived counters expire automatically.</li>
