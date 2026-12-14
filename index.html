@@ -508,6 +508,17 @@ canvas{display:none}
     <div class="stk"><button class="bp" id="cf-ok"></button><button class="bo" id="cf-no" data-i="cancel">Vazgeç</button></div>
   </div>
 </div>
+<div class="mbg" id="m-report" role="dialog" aria-modal="true" aria-labelledby="rp-title">
+  <div class="modal"><button class="mcl" onclick="closeM('m-report')" data-al="close" aria-label="Kapat">✕</button><div class="mh"></div>
+    <div class="mt" id="rp-title" data-i="rep-title">Sonucu bildir</div>
+    <div class="ms" data-i="rep-msg">Hatalı, yanıltıcı veya uygunsuz bir yapay zekâ çıktısı gördüysen bize bildir. İnceleyip düzeltiriz.</div>
+    <label class="lbl" for="rp-reason" data-i="rep-reason">Sorun</label>
+    <select id="rp-reason" class="inp"><option value="wrong_price" data-i="rep-r1">Fiyat yanlış</option><option value="wrong_info" data-i="rep-r2">Araç bilgisi / arıza bilgisi yanlış</option><option value="offensive" data-i="rep-r3">Uygunsuz veya zararlı içerik</option><option value="other" data-i="rep-r4">Diğer</option></select>
+    <label class="lbl" for="rp-note" data-i="rep-note">Açıklama (isteğe bağlı)</label>
+    <textarea id="rp-note" class="inp" maxlength="500" rows="3"></textarea>
+    <div class="stk"><button class="bp" id="rp-send" onclick="sendReport()" data-i="rep-send">Gönder</button><button class="bo" onclick="closeM('m-report')" data-i="cancel">Vazgeç</button></div>
+  </div>
+</div>
 <div class="mbg" id="m-paywall" role="dialog" aria-modal="true" aria-labelledby="pw-title">
   <div class="modal"><button class="mcl" onclick="closeM('m-paywall')" data-al="close" aria-label="Kapat">✕</button><div class="mh"></div>
     <div style="text-align:center;font-size:42px;margin-bottom:6px" id="pw-ico">🔒</div>
@@ -799,6 +810,8 @@ const EN={
   'nav-analyze':'Analyze','nav-photo':'Photo','nav-compare':'Compare','nav-history':'History','nav-settings':'Settings'
 };
 const PAY=!!(window.OTO_CONFIG||{}).PAYMENTS;
+Object.assign(TR,{'rep-title':'Sonucu bildir','rep-msg':'Hatalı, yanıltıcı veya uygunsuz bir yapay zekâ çıktısı gördüysen bize bildir. İnceleyip düzeltiriz.','rep-reason':'Sorun','rep-r1':'Fiyat yanlış','rep-r2':'Araç bilgisi / arıza bilgisi yanlış','rep-r3':'Uygunsuz veya zararlı içerik','rep-r4':'Diğer','rep-note':'Açıklama (isteğe bağlı)','rep-send':'Gönder','rep-ok':'✅ Bildirimin alındı, teşekkürler.'});
+Object.assign(EN,{'rep-title':'Report this result','rep-msg':'Saw an incorrect, misleading or inappropriate AI output? Tell us and we will review it.','rep-reason':'Issue','rep-r1':'Price is wrong','rep-r2':'Vehicle / fault info is wrong','rep-r3':'Inappropriate or harmful content','rep-r4':'Other','rep-note':'Details (optional)','rep-send':'Send','rep-ok':'✅ Report received, thank you.'});
 const ADS_TR={'chip-trial':'Hak','chip-al':'Analiz hakların','tier-free':'Hızlı analiz','tier-cost-trial':'1 video','tier-cost-full':'1 video',
  'tier-info-free':'Puan, karar, kısa özet ve güncel ilan fiyat aralığı.','tier-info-full':'Ayrıntılı analiz + kronik sorunlar + sahiplik maliyeti + pazarlık asistanı + araca özel ekspertiz listesi.',
  's-prem-txt':'Analiz hakları','s-grp-sub':'Haklar','prem-title':'Analiz hakların','prem-sub':'Her analiz 1 hak harcar. 1 kısa video izle, 1 hak kazan.',
@@ -1806,7 +1819,8 @@ function renderRes(r){
   '<div class="shero '+inf.c+'"><div style="font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.7px;margin-bottom:3px">'+esc(t('skor-label'))+'</div>'+
   '<div class="sh-n">'+r.score.toFixed(1)+'<span class="sh-den">/10</span></div><div class="sh-l">'+inf.em+' '+esc(t(inf.k))+'</div>'+(full?bdHtml(r.breakdown):'')+'</div>'+
   (r.partial?'<div class="warnb">'+esc(t('partial'))+'</div>':'')+
-  '<div class="brow"><button class="bsm" onclick="openShareM()">📤 '+esc(t('share-btn'))+'</button><button class="bsm" onclick="'+(full?'openDetail()':'goPackages()')+'">📋 '+esc(t('detail-btn'))+(full?'':' 🔒')+'</button></div>';
+  '<div class="brow"><button class="bsm" onclick="openShareM()">📤 '+esc(t('share-btn'))+'</button><button class="bsm" onclick="'+(full?'openDetail()':'goPackages()')+'">📋 '+esc(t('detail-btn'))+(full?'':' 🔒')+'</button></div>'+
+  '<div style="text-align:center;margin:-4px 0 10px"><button class="lnkb" id="rpbtn" onclick="openReport()">🚩 '+esc(t('rep-title'))+'</button></div>';
   if(r.summary)h+='<div class="card"><div class="ctit">📝 '+esc(t('summary'))+'</div><div style="font-size:14px;line-height:1.7">'+esc(r.summary)+'</div></div>';
   h+=marketHtml(r);
   if(full){
@@ -1913,6 +1927,15 @@ async function dlShare(){
   x.fillStyle='#f59e0b';x.font='12px Arial';x.fillText(t('disc-short'),28,300);
   x.fillStyle='rgba(60,175,246,.5)';x.font='10px Arial';x.textAlign='right';x.fillText('OtoSkor AI • Google Play',572,328);
   cv.toBlob(async b=>{if(!b){toast(t('dl-fail'));return}const ok=await saveFile(b,'otoskor-'+String(r.car.brand||'arac').replace(/\W+/g,'-')+'.png');toast(ok?t('dl-ok'):t('dl-fail'))},'image/png');
+}
+function openReport(){$('rp-note').value='';$('rp-reason').value='wrong_price';openM('m-report')}
+async function sendReport(){
+  if(S.busy.rep)return;const r=S.cur;
+  setBusy('rep',true,['rp-send']);
+  try{
+    await api('/v1/report',{method:'POST',timeout:15000,body:{reason:$('rp-reason').value,note:str($('rp-note').value,500),type:r&&r.type||'',car:r&&r.car?{brand:str(r.car.brand,40),model:str(r.car.model,40),year:str(r.car.year,4)}:null,score:r&&isFinite(r.score)?r.score:null}});
+    closeM('m-report');toast(t('rep-ok'),3500);
+  }catch(e){toast(errMsg(e))}finally{setBusy('rep',false,['rp-send'])}
 }
 function openDetail(){
   const r=S.cur;if(!r||r.tier!=='full')return;
