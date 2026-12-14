@@ -136,11 +136,11 @@ def main():
     sub(variables, r"minSdkVersion\s*=\s*\d+", "minSdkVersion = 24", label="minSdk 24")
     sub(root_gradle, r"com\.android\.tools\.build:gradle:[0-9.]+", "com.android.tools.build:gradle:%s" % prof["agp"],
         label="AGP %s" % prof["agp"])
-    # AdMob GMA SDK 22.4.0 (admob 5.3.1 varsayilani) 30 Haziran 2026'da kapandi -> Play engelliyor. 25.5.0'a sabitle.
+    # AdMob GMA SDK 22.4.0 (admob 5.3.1 varsayilani) 30 Haziran 2026'da kapandi -> Play engelliyor. 24.0.0'a sabitle.
     rg0 = read(root_gradle)
     if "playServicesAdsVersion" not in rg0:
-        write(root_gradle, "ext { playServicesAdsVersion = '25.5.0' }\n" + rg0)
-    log("ok: GMA SDK 25.5.0")
+        write(root_gradle, "ext { playServicesAdsVersion = '24.0.0' }\n" + rg0)
+    log("ok: GMA SDK 24.0.0")
 
     p = read(props)
     p = re.sub(r"^android\.suppressUnsupportedCompileSdk=.*\n?", "", p, flags=re.M)  # sdk degisince eskisi kalmasin
