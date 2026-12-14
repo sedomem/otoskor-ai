@@ -16,12 +16,13 @@ window.OTO_CONFIG = {
   API_BASE: 'https://otoskor-proxy.sedomem.workers.dev',
   PRODUCTS: { otoskor_bronz_3:{name:'Bronz',uses:3,price:'99,99 TL'}, otoskor_gumus_5:{name:'Gümüş',uses:5,price:'129,96 TL'}, otoskor_gold_10:{name:'Gold',uses:10,price:'199,99 TL'} },
   REVENUECAT: { android:'REVENUECAT_ANDROID_PUBLIC_KEY', ios:'REVENUECAT_IOS_PUBLIC_KEY' }, // placeholder → kullanıcı dolduracak
-  ADMOB: { android:{ appId:'ca-app-pub-3940256099942544~3347511713', rewarded:'ca-app-pub-3940256099942544/5224354917' },
-           ios:{ appId:'ca-app-pub-3940256099942544~1458002511', rewarded:'ca-app-pub-3940256099942544/1712485313' }, useTestAds:true },
+  ADMOB: { android:{ appId:'ca-app-pub-3940256099942544~3347511713', rewarded:'ca-app-pub-3940256099942544/5224354917', banner:'ca-app-pub-3940256099942544/6300978111' },
+           ios:{ appId:'ca-app-pub-3940256099942544~1458002511', rewarded:'ca-app-pub-3940256099942544/1712485313', banner:'ca-app-pub-3940256099942544/2934735716' }, useTestAds:true },
   STORE_URLS: { android:'market://details?id=com.otoskor.analiz', androidWeb:'https://play.google.com/store/apps/details?id=com.otoskor.analiz', ios:'https://apps.apple.com/app/idAPPLE_APP_ID' },
-  SUPPORT_EMAIL: 'sedomem@gmail.com',
+  SUPPORT_EMAIL: '', // sunucudan (/v1/health) gelir
   PRIVACY_URL:'https://sedomem.github.io/otoskor-ai/privacy.html', TERMS_URL:'https://sedomem.github.io/otoskor-ai/terms.html', DELETE_URL:'https://sedomem.github.io/otoskor-ai/delete-account.html',
-  WEB_URL:'https://play.google.com/store/apps/details?id=com.otoskor.analiz'
+  WEB_URL:'https://play.google.com/store/apps/details?id=com.otoskor.analiz',
+  PAYMENTS: false // false: paketler kapalı, her analiz 1 ödüllü video ile açılır
 };
 </script>
 <style>
@@ -30,7 +31,7 @@ window.OTO_CONFIG = {
 html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0a1520;color:var(--tx);font-size:15px}
 button{font-family:inherit;color:inherit}
 button:focus-visible,a:focus-visible,input:focus-visible,[role=button]:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
-.app{display:flex;flex-direction:column;height:100%;height:100dvh;max-width:430px;margin:0 auto;background:var(--bg);overscroll-behavior:none;position:relative}
+.app{display:flex;flex-direction:column;height:100%;height:100dvh;padding-bottom:var(--adh,0px);max-width:430px;margin:0 auto;background:var(--bg);overscroll-behavior:none;position:relative}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* Boot */
 #boot{position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
@@ -513,8 +514,8 @@ canvas{display:none}
     <div class="mt" id="pw-title"></div>
     <div class="ms" id="pw-desc"></div>
     <div class="stk">
-      <button class="bp gold" onclick="closeM('m-paywall');navigate('premium')">🛒 <span data-i="gate-btn">Paket al</span></button>
-      <button class="bo" id="pw-ad" onclick="closeM('m-paywall');watchAd()">🎬 <span data-i="ad-btn">Reklam izle, 1 deneme kazan</span></button>
+      <button class="bp gold" id="pw-buy" onclick="closeM('m-paywall');navigate('premium')">🛒 <span data-i="gate-btn">Paket al</span></button>
+      <button class="bp" id="pw-ad" onclick="closeM('m-paywall');watchAd()">🎬 <span id="pw-ad-t">Video izle</span></button>
       <button class="bo" onclick="closeM('m-paywall')" data-i="later">Şimdi Değil</button>
     </div>
   </div>
@@ -797,29 +798,47 @@ const EN={
   'faq-title':'Frequently Asked Questions','rate-title':'Enjoying OtoSkor?','rate-sub':'A quick rating helps us a lot.','rate-yes':'Rate','rate-nourl':'Store link is not available yet.',
   'nav-analyze':'Analyze','nav-photo':'Photo','nav-compare':'Compare','nav-history':'History','nav-settings':'Settings'
 };
+const PAY=!!(window.OTO_CONFIG||{}).PAYMENTS;
+const ADS_TR={'chip-trial':'Hak','chip-al':'Analiz hakların','tier-free':'Hızlı analiz','tier-cost-trial':'1 video','tier-cost-full':'1 video',
+ 'tier-info-free':'Puan, karar, kısa özet ve güncel ilan fiyat aralığı.','tier-info-full':'Ayrıntılı analiz + kronik sorunlar + sahiplik maliyeti + pazarlık asistanı + araca özel ekspertiz listesi.',
+ 's-prem-txt':'Analiz hakları','s-grp-sub':'Haklar','prem-title':'Analiz hakların','prem-sub':'Her analiz 1 hak harcar. 1 kısa video izle, 1 hak kazan.',
+ 'ad-title':'Video izle, analiz hakkı kazan','ad-desc':'Her video 1 analiz hakkı verir (en çok 3 biriktirilir, günde en çok 10 video). Analiz başarısız olursa hak iade edilir.',
+ 'ad-btn':'Video izle, 1 analiz hakkı kazan','ad-left':'Bugün kalan video','ad-ok':'🎬 +1 analiz hakkı eklendi','ad-run':'Video izle, analizi başlat',
+ 'pw-full-t':'Analiz hakkın yok','pw-full-d':'Kısa bir video izle; 1 analiz hakkı kazan ve analizin hemen başlasın.','pw-trial-t':'Analiz hakkın yok','pw-trial-d':'Kısa bir video izle; 1 analiz hakkı kazan ve analizin hemen başlasın.',
+ 'e-NO_CREDIT':'Analiz hakkın yok. Kısa bir video izleyerek 1 hak kazanabilirsin.','e-TRIAL_FULL':'En çok 3 hak biriktirebilirsin. Önce birini kullan.','e-REWARD_LIMIT':'Bugünlük video sınırına ulaştın (10). Yarın tekrar gel.',
+ 'guest-warn':'Misafir hesabındasın: hakların bu hesaba bağlıdır. Çıkış yaparsan kaybolur.'};
+const ADS_EN={'chip-trial':'Credits','chip-al':'Your analysis credits','tier-free':'Quick analysis','tier-cost-trial':'1 video','tier-cost-full':'1 video',
+ 'tier-info-free':'Score, verdict, short summary and current listing price range.','tier-info-full':'Detailed analysis + chronic issues + ownership cost + negotiation assistant + model-specific inspection checklist.',
+ 's-prem-txt':'Analysis credits','s-grp-sub':'Credits','prem-title':'Your analysis credits','prem-sub':'Each analysis uses 1 credit. Watch 1 short video to earn 1 credit.',
+ 'ad-title':'Watch a video, earn a credit','ad-desc':'Each video gives 1 analysis credit (max 3 stored, up to 10 videos a day). If an analysis fails, the credit is refunded.',
+ 'ad-btn':'Watch video, earn 1 credit','ad-left':'Videos left today','ad-ok':'🎬 +1 analysis credit added','ad-run':'Watch video, start analysis',
+ 'pw-full-t':'No analysis credits','pw-full-d':'Watch a short video to earn 1 credit and start your analysis right away.','pw-trial-t':'No analysis credits','pw-trial-d':'Watch a short video to earn 1 credit and start your analysis right away.',
+ 'e-NO_CREDIT':'No analysis credits. Watch a short video to earn one.','e-TRIAL_FULL':'You can store up to 3 credits. Use one first.','e-REWARD_LIMIT':'Daily video limit reached (10). Come back tomorrow.',
+ 'guest-warn':'You are a guest: credits are tied to this account and are lost if you sign out.'};
+if(!PAY){Object.assign(TR,ADS_TR);Object.assign(EN,ADS_EN)}
 const FAQ={tr:[
  {q:'OtoSkor AI nasıl çalışır?',a:'Girdiğin araç bilgileri (ve varsa fotoğraf) yapay zekaya gönderilir; 0-10 arası bir alım puanı ve yorum üretilir. Sonuç bir tahmindir.'},
  {q:'Fiyat aralığı nereden geliyor?',a:'Yapay zekâ, güncel ilanları sahibinden.com, arabam.com ve 2. el oto sitelerinde arar ve bulduğu ilanlardan aralık çıkarır. Yeterli ilan bulunamazsa fiyat göstermez. Yine de ilanları kendiniz kontrol edin.'},
- {q:'Deneme ve hak nedir?',a:'Deneme: reklam izleyerek kazanılır, yalnızca temel analizde geçer. Hak: paketle alınır; tam analiz, fotoğraf taraması, hasar analizi ve kıyas 1 hak harcar.'},
+ {q:'Analiz hakkı nasıl kazanılır?',a:'Uygulama ücretsizdir. İlk analizin hediye; sonrasında her analiz için kısa bir video izlersin (1 video = 1 hak, günde en çok 10). Analiz başarısız olursa hak iade edilir.'},
  {q:'Hasar analizi ne kadar doğru?',a:'Fotoğraf kalitesine bağlıdır ve yalnızca tahmindir. Kesin maliyet için yetkili servis/ekspertiz gerekir.'},
  {q:'Verilerim nereye gidiyor?',a:'Analiz verilerin, onayınla, AI hizmetlerine (Google Gemini, Cloudflare Workers AI, yapılandırıldıysa Anthropic) iletilir. Geçmişin yalnızca bu cihazda saklanır. Ayrıntılar Gizlilik Politikası\'nda.'},
  {q:'Hesabımı nasıl silerim?',a:'Ayarlar → Profil → Hesabı Sil. Ayrıca Ayarlar\'daki Hesap Silme Sayfası bağlantısını kullanabilirsin.'},
- {q:'Satın aldım ama hak gelmedi',a:'Hak, mağaza doğrulamasından sonra birkaç saniye içinde eklenir. ↻ ile yenile; gelmezse destek ile iletişime geç.'},
- {q:'İletişim',a:'sedomem@gmail.com adresine yazabilirsin.'}],
+ {q:'Video izledim ama hak gelmedi',a:'Hak, video tamamlanınca birkaç saniye içinde eklenir. ↻ ile yenile; gelmezse destek ile iletişime geç.'},
+ {q:'İletişim',a:'{MAIL} adresine yazabilirsin.'}],
  en:[
  {q:'How does OtoSkor AI work?',a:'The vehicle details (and photo, if any) are sent to AI, which produces a 0-10 buy score and commentary. The result is an estimate.'},
  {q:'Where does the price range come from?',a:'The AI searches current listings on sahibinden.com, arabam.com and used-car dealer sites and builds the range from what it finds. If too few listings are found, no price is shown. Still check the listings yourself.'},
- {q:'What are trials and credits?',a:'Trials are earned by watching ads and only work for basic analysis. Credits come from packages; full analysis, photo scan, damage analysis and comparison cost 1 credit.'},
+ {q:'How do I earn analysis credits?',a:'The app is free. Your first analysis is a gift; after that you watch a short video for each analysis (1 video = 1 credit, up to 10 a day). If an analysis fails, the credit is refunded.'},
  {q:'How accurate is damage analysis?',a:'It depends on photo quality and is only an estimate. Get an authorized workshop/inspection for exact costs.'},
  {q:'Where does my data go?',a:'With your consent, analysis data is sent to AI services (Google Gemini, Cloudflare Workers AI, Anthropic if configured). Your history stays on this device. See the Privacy Policy for details.'},
  {q:'How do I delete my account?',a:'Settings → Profile → Delete Account. You can also use the Account Deletion Page link in Settings.'},
- {q:'I bought a package but got no credits',a:'Credits are added within seconds after the store verifies the purchase. Refresh with ↻; if still missing, contact support.'},
- {q:'Contact',a:'Write to sedomem@gmail.com.'}]};
-const ABOUT={tr:'<p>OtoSkor AI, ikinci el araç alırken yapay zeka destekli ön analiz sunar. Sonuçlar tahmindir; ekspertiz veya yasal değerleme yerine geçmez.</p><br><p><strong>Özellikler:</strong></p><p>• 0-10 alım puanı<br>• Pazarlık asistanı ve araca özel ekspertiz listesi<br>• Fotoğrafla araç tespiti<br>• Hasar analizi<br>• 2 araç kıyası</p><br><p><strong>İletişim:</strong><br>sedomem@gmail.com</p>',
- en:'<p>OtoSkor AI offers AI-assisted pre-checks when buying a used car. Results are estimates and do not replace an inspection or legal valuation.</p><br><p><strong>Features:</strong></p><p>• 0-10 buy score<br>• Negotiation assistant and model-specific inspection checklist<br>• Vehicle detection from photos<br>• Damage analysis<br>• 2-vehicle comparison</p><br><p><strong>Contact:</strong><br>sedomem@gmail.com</p>'};
+ {q:'I watched a video but got no credit',a:'The credit is added within seconds after the video completes. Refresh with ↻; if still missing, contact support.'},
+ {q:'Contact',a:'Write to {MAIL}.'}]};
+const ABOUT={tr:'<p>OtoSkor AI, ikinci el araç alırken yapay zeka destekli ön analiz sunar. Sonuçlar tahmindir; ekspertiz veya yasal değerleme yerine geçmez.</p><br><p><strong>Özellikler:</strong></p><p>• 0-10 alım puanı<br>• Pazarlık asistanı ve araca özel ekspertiz listesi<br>• Fotoğrafla araç tespiti<br>• Hasar analizi<br>• 2 araç kıyası</p><br><p><strong>İletişim:</strong><br>{MAIL}</p>',
+ en:'<p>OtoSkor AI offers AI-assisted pre-checks when buying a used car. Results are estimates and do not replace an inspection or legal valuation.</p><br><p><strong>Features:</strong></p><p>• 0-10 buy score<br>• Negotiation assistant and model-specific inspection checklist<br>• Vehicle detection from photos<br>• Damage analysis<br>• 2-vehicle comparison</p><br><p><strong>Contact:</strong><br>{MAIL}</p>'};
 const LEGAL={
- kvkk:{tr:{t:'KVKK Aydınlatma Metni',b:'<strong>VERİ SORUMLUSU:</strong> OtoSkor AI<br><br><strong>İŞLENEN VERİLER:</strong> Hesap bilgileri (e-posta, ad; misafirde anonim kimlik), girdiğin araç bilgileri ve fotoğraflar, kullanım hakları/bakiye, satın alma doğrulama kaydı.<br><br><strong>AMAÇ:</strong> Analiz hizmetinin sunulması, hakların yönetimi, güvenlik.<br><br><strong>AKTARIM:</strong> Analiz içeriği yapay zeka hizmetlerine (Google, Cloudflare, yapılandırıldıysa Anthropic); kimlik doğrulama için Firebase; satın alma için RevenueCat ve mağazalar.<br><br><strong>HAKLARIN:</strong> KVKK md. 11 kapsamındaki haklarını ve hesap silmeyi Ayarlar veya sedomem@gmail.com üzerinden kullanabilirsin.'},en:{t:'KVKK Notice',b:'<strong>DATA CONTROLLER:</strong> OtoSkor AI<br><br><strong>DATA PROCESSED:</strong> Account details (email, name; anonymous ID for guests), vehicle details and photos you enter, credit balance, purchase verification record.<br><br><strong>PURPOSE:</strong> Providing the analysis service, managing credits, security.<br><br><strong>TRANSFERS:</strong> Analysis content to AI services (Google, Cloudflare, Anthropic if configured); Firebase for authentication; RevenueCat and the stores for purchases.<br><br><strong>YOUR RIGHTS:</strong> You can exercise your KVKK rights and delete your account via Settings or sedomem@gmail.com.'}},
- riza:{tr:{t:'Açık Rıza Metni',b:'Girdiğin araç bilgilerinin ve fotoğrafların analiz için yapay zeka hizmetlerine (Google Gemini, Cloudflare Workers AI, yapılandırıldıysa Anthropic Claude) iletilmesine ve hesap/bakiye kayıtlarının sunucuda tutulmasına açık rıza verirsin. Analiz geçmişin yalnızca cihazında saklanır. AI veri işleme onayını Ayarlar\'dan, hesabını Ayarlar → Profil → Hesabı Sil\'den geri çekebilirsin.<br><br>İletişim: sedomem@gmail.com'},en:{t:'Consent Text',b:'You consent to the vehicle details and photos you enter being sent to AI services (Google Gemini, Cloudflare Workers AI, Anthropic Claude if configured) for analysis, and to account/balance records being kept on the server. Your analysis history is stored only on your device. You can withdraw AI data consent in Settings, and delete your account via Settings → Profile → Delete Account.<br><br>Contact: sedomem@gmail.com'}}
+ kvkk:{tr:{t:'KVKK Aydınlatma Metni',b:'<strong>VERİ SORUMLUSU:</strong> OtoSkor AI<br><br><strong>İŞLENEN VERİLER:</strong> Hesap bilgileri (e-posta, ad; misafirde anonim kimlik), girdiğin araç bilgileri ve fotoğraflar, kullanım hakları/bakiye, reklam kimliği (Google AdMob).<br><br><strong>AMAÇ:</strong> Analiz hizmetinin sunulması, hakların yönetimi, güvenlik.<br><br><strong>AKTARIM:</strong> Analiz içeriği yapay zeka hizmetlerine (Google, Cloudflare, yapılandırıldıysa Anthropic); kimlik doğrulama için Firebase; reklam gösterimi için Google AdMob.<br><br><strong>HAKLARIN:</strong> KVKK md. 11 kapsamındaki haklarını ve hesap silmeyi Ayarlar veya {MAIL} üzerinden kullanabilirsin.'},en:{t:'KVKK Notice',b:'<strong>DATA CONTROLLER:</strong> OtoSkor AI<br><br><strong>DATA PROCESSED:</strong> Account details (email, name; anonymous ID for guests), vehicle details and photos you enter, credit balance, advertising ID (Google AdMob).<br><br><strong>PURPOSE:</strong> Providing the analysis service, managing credits, security.<br><br><strong>TRANSFERS:</strong> Analysis content to AI services (Google, Cloudflare, Anthropic if configured); Firebase for authentication; Google AdMob for ads.<br><br><strong>YOUR RIGHTS:</strong> You can exercise your KVKK rights and delete your account via Settings or {MAIL}.'}},
+ riza:{tr:{t:'Açık Rıza Metni',b:'Girdiğin araç bilgilerinin ve fotoğrafların analiz için yapay zeka hizmetlerine (Google Gemini, Cloudflare Workers AI, yapılandırıldıysa Anthropic Claude) iletilmesine ve hesap/bakiye kayıtlarının sunucuda tutulmasına açık rıza verirsin. Analiz geçmişin yalnızca cihazında saklanır. AI veri işleme onayını Ayarlar\'dan, hesabını Ayarlar → Profil → Hesabı Sil\'den geri çekebilirsin.<br><br>İletişim: {MAIL}'},en:{t:'Consent Text',b:'You consent to the vehicle details and photos you enter being sent to AI services (Google Gemini, Cloudflare Workers AI, Anthropic Claude if configured) for analysis, and to account/balance records being kept on the server. Your analysis history is stored only on your device. You can withdraw AI data consent in Settings, and delete your account via Settings → Profile → Delete Account.<br><br>Contact: {MAIL}'}}
 };
 </script>
 <script>
@@ -869,7 +888,7 @@ function openExt(url){
   if(!url)return;
   try{ if(isNative()||/^mailto:/i.test(url)) window.location.href=url; else window.open(url,'_blank','noopener'); }catch(e){}
 }
-function mailSupport(){openExt('mailto:'+(CFG.SUPPORT_EMAIL||'')+'?subject='+encodeURIComponent('OtoSkor AI'))}
+function mailSupport(){if(!CFG.SUPPORT_EMAIL){toast(mailFix('{MAIL}'));return}openExt('mailto:'+(CFG.SUPPORT_EMAIL||'')+'?subject='+encodeURIComponent('OtoSkor AI'))}
 let _tt;
 function toast(msg,ms){const e=$('toast');e.textContent=msg;e.classList.add('on');clearTimeout(_tt);_tt=setTimeout(()=>e.classList.remove('on'),ms||3400)}
 function showE(id,msg){const e=$(id);if(e){e.textContent=msg;e.classList.add('on')}}
@@ -888,6 +907,8 @@ async function saveFile(blob,name){
 
 /* ---------- i18n ---------- */
 function t(k){return(S.lang==='en'?EN:TR)[k]||TR[k]||k}
+function mailFix(x){return String(x).replace(/\{MAIL\}/g,CFG.SUPPORT_EMAIL||(S.lang==='en'?'support (see store page)':'destek (mağaza sayfasında)'))}
+async function loadSupport(){try{const c=lsGet('sup');if(c)CFG.SUPPORT_EMAIL=c;const r=await fetch(API+'/v1/health',{cache:'no-store',credentials:'omit'});const d=await r.json();if(d&&typeof d.support==='string'&&/@/.test(d.support)){CFG.SUPPORT_EMAIL=d.support;lsSet('sup',d.support)}}catch(e){}}
 function applyLang(){
   document.documentElement.lang=S.lang;
   document.querySelectorAll('[data-i]').forEach(el=>{el.textContent=t(el.dataset.i)});
@@ -1039,6 +1060,7 @@ function setTab(m,silent){
   if(!silent)hideLe();
 }
 function showLogin(){
+  bannerHide();
   $('boot').classList.add('off');
   try{$('l-consent').checked=false;$('l-pw').value='';$('l-name').value='';hideLe()}catch(e){}
   $('mainApp').style.display='none';$('loginApp').style.display='flex';
@@ -1070,7 +1092,7 @@ async function onUser(u){
   refreshUser();loadHist();
   if(S.user.isGuest===false&&!S.user.name&&u.email)S.user.name='';
   showMain();navigate('home');updAll();renderDSlots();resetDam(true);resetCmp(true);
-  rcInit(u.uid);adsInit();
+  if(PAY)rcInit(u.uid);if(S.adsReady)bannerShow();else adsInit();
   if(!S.deleting)syncMe();
 }
 async function authSub(){
@@ -1238,7 +1260,8 @@ async function aiRun(opts){
 }
 
 /* ---------- Haklar (bakiye) ---------- */
-function canFull(){return S.bal.paid>0}
+function credits(){return(S.bal.paid|0)+(S.bal.trial|0)}
+function canFull(){return PAY?S.bal.paid>0:credits()>0}
 function setBal(b){
   if(b&&isFinite(b.paid)&&isFinite(b.trial)){S.bal={paid:Math.max(0,b.paid|0),trial:Math.max(0,b.trial|0)};S.balKnown=true;updAll()}
 }
@@ -1259,21 +1282,21 @@ async function manualRefresh(){
 function updChip(){
   const c=$('chip');
   if(!S.balKnown){c.textContent='…';c.classList.remove('low');$('chipb').setAttribute('aria-label',t('chip-al'));return}
-  c.innerHTML='<i>'+esc(t('chip-trial'))+'</i> <b>'+S.bal.trial+'</b> <i>·</i> <i>'+esc(t('chip-paid'))+'</i> <b>'+S.bal.paid+'</b>';
+  c.innerHTML=PAY?'<i>'+esc(t('chip-trial'))+'</i> <b>'+S.bal.trial+'</b> <i>·</i> <i>'+esc(t('chip-paid'))+'</i> <b>'+S.bal.paid+'</b>':'🎬 <i>'+esc(t('chip-trial'))+'</i> <b>'+credits()+'</b>';
   c.classList.toggle('low',S.bal.trial+S.bal.paid===0);
   $('chipb').setAttribute('aria-label',t('chip-al')+': '+t('chip-trial')+' '+S.bal.trial+', '+t('chip-paid')+' '+S.bal.paid);
 }
 function setTier(x){S.tier=x;S.tierPicked=true;updTier()}
 function updTier(){
-  if(!S.tierPicked&&S.balKnown)S.tier=(S.bal.paid>0&&S.bal.trial===0)?'full':S.tier;
+  if(!S.tierPicked&&S.balKnown)S.tier=PAY?((S.bal.paid>0&&S.bal.trial===0)?'full':S.tier):'full';
   ['free','full'].forEach(k=>{const e=$('tier-'+k);e.classList.toggle('on',S.tier===k);e.setAttribute('aria-checked',S.tier===k)});
   $('tier-free-s').textContent=t('tier-cost-trial');$('tier-full-s').textContent=t('tier-cost-full');
-  $('tier-full-lk').style.display=canFull()?'none':'';
+  $('tier-full-lk').style.display=(!PAY||canFull())?'none':'';
   $('tier-info').textContent=S.tier==='free'?t('tier-info-free'):t('tier-info-full');
   $('h-btn-txt').textContent=S.tier==='free'?t('h-btn-free'):t('h-btn-full');
 }
 function updGates(){
-  const f=canFull();
+  const f=PAY?canFull():true;
   const pg=!f&&!S.damShown;
   $('phgate').style.display=pg?'block':'none';$('phbody').style.display=pg?'none':'block';
   const cg=!f&&!S.cmpShown;
@@ -1287,15 +1310,18 @@ function updAll(){
   updChip();updTier();updGates();updSett();
   if(S.scr==='premium')renderPremium();
 }
-function needPaywall(kind){
+function needPaywall(kind,retry){
+  S.pendingRun=(!PAY&&typeof retry==='function')?retry:null;
   const trial=kind==='trial';
   $('pw-ico').textContent=trial?'🎟️':'🔒';
   $('pw-title').textContent=t(trial?'pw-trial-t':'pw-full-t');
   $('pw-desc').textContent=t(trial?'pw-trial-d':'pw-full-d');
-  const ad=$('pw-ad');ad.style.display=trial&&adAvail()?'flex':'none';
+  const ad=$('pw-ad');ad.style.display=(trial||!PAY)&&adAvail()?'flex':'none';
+  $('pw-buy').style.display=PAY?'':'none';
+  if(!PAY){$('pw-ad-t').textContent=t(S.pendingRun?'ad-run':'ad-btn');if(!adAvail())$('pw-desc').textContent=t('pw-full-d')+' '+adState().why}
   openM('m-paywall');
 }
-function goPackages(){navigate('premium')}
+function goPackages(){if(!PAY&&S.cur&&S.cur.car){upgradeResult();return}navigate('premium')}
 
 /* ---------- Reklam (AdMob ödüllü) ---------- */
 function adIds(){return(CFG.ADMOB&&CFG.ADMOB[plat()])||null}
@@ -1306,14 +1332,17 @@ async function adsInit(){
   try{
     await A.initialize({initializeForTesting:!!(CFG.ADMOB&&CFG.ADMOB.useTestAds)});
     try{if(plat()==='ios'&&A.requestTrackingAuthorization)await A.requestTrackingAuthorization()}catch(e){}
+    /* Google UMP izin formu (KVKK/GDPR): gerekiyorsa bir kez gösterilir */
+    try{if(A.requestConsentInfo){const ci=await A.requestConsentInfo();if(ci&&ci.isConsentFormAvailable&&ci.status==='REQUIRED'&&A.showConsentForm)await A.showConsentForm()}}catch(e){}
     S.adsReady=true;
   }catch(e){S.adsReady=false}
+  if(S.adsReady&&S.user)bannerShow();
   if(S.scr==='premium')renderPremium();
 }
 function adState(){
   if(!isNative())return{ok:false,why:t('ad-web')};
   if(!S.adsReady)return{ok:false,why:t('ad-na')};
-  if(S.balKnown&&S.bal.trial>=2)return{ok:false,why:t('e-TRIAL_FULL')};
+  if(PAY&&S.balKnown&&S.bal.trial>=2)return{ok:false,why:t('e-TRIAL_FULL')};
   if(S.rewardsLeft!=null&&S.rewardsLeft<=0)return{ok:false,why:t('e-REWARD_LIMIT')};
   return{ok:true,why:''};
 }
@@ -1329,6 +1358,7 @@ async function watchAd(){
       const d=await api('/v1/reward',{method:'POST',body:{},timeout:20000});
       setBal(d.balance);if(isFinite(d.rewardsLeftToday))S.rewardsLeft=d.rewardsLeftToday;
       toast(t('ad-ok'));
+      const run=S.pendingRun;S.pendingRun=null;if(run)setTimeout(()=>{try{run()}catch(e){}},400);
     }catch(e){toast(errMsg(e));syncMe()}
   };
   try{
@@ -1337,12 +1367,28 @@ async function watchAd(){
     const item=await A.showRewardVideoAd();
     if(item)await claim();
   }catch(e){
-    if(!granted)toast(String(e&&e.code)==='REWARDED_AD_CANCELLED'?t('ad-cancel'):t('ad-fail'));
+    if(!granted){S.pendingRun=null;toast(String(e&&e.code)==='REWARDED_AD_CANCELLED'?t('ad-cancel'):t('ad-fail'))}
   }finally{
     try{h&&h.remove&&h.remove()}catch(e){}
     setBusy('ad',false,['adbtn']);
     if(S.scr==='premium')renderPremium();
   }
+}
+
+/* ---------- Şerit reklam (banner) ---------- */
+async function bannerShow(){
+  if(!S.adsReady||S.bannerOn||!S.user)return;
+  const A=plug('AdMob'),ids=adIds();if(!A||!ids||!ids.banner||!A.showBanner)return;
+  try{
+    if(!S.bannerL){S.bannerL=true;try{await A.addListener('bannerAdSizeChanged',i=>{const h=Math.max(0,Math.min(120,Math.round((i&&i.height)||0)));document.documentElement.style.setProperty('--adh',h+'px')})}catch(e){}}
+    await A.showBanner({adId:ids.banner,adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:0,isTesting:!!(CFG.ADMOB&&CFG.ADMOB.useTestAds)});
+    S.bannerOn=true;
+  }catch(e){S.bannerOn=false}
+}
+async function bannerHide(){
+  document.documentElement.style.setProperty('--adh','0px');
+  if(!S.bannerOn)return;S.bannerOn=false;
+  const A=plug('AdMob');try{A&&A.removeBanner&&await A.removeBanner()}catch(e){}
 }
 
 /* ---------- Satın alma (RevenueCat) ---------- */
@@ -1420,6 +1466,16 @@ function renderPremium(){
   const unit=p=>{const sp=S.rcProducts[p.id];let n=sp&&isFinite(sp.price)?sp.price:toNum(String(p.price).replace(/TL/i,''));return n?(n/p.uses):null};
   const bestId=list.length?list.reduce((a,b)=>((unit(a)||1e9)<=(unit(b)||1e9)?a:b)).id:null;
   const guest=S.user&&S.user.isGuest;
+  if(!PAY){el.innerHTML=
+   '<div class="pgt">'+esc(t('prem-title'))+'</div><div class="pgs">'+esc(t('prem-sub'))+'</div>'+
+   '<div class="balc"><div><div class="bn">'+credits()+'</div><div class="bl">'+esc(t('chip-trial'))+'</div></div></div>'+
+   '<div class="card"><div class="ctit">🎬 '+esc(t('ad-title'))+'</div><div style="font-size:13px;color:var(--mu);line-height:1.6;margin-bottom:10px">'+esc(t('ad-desc'))+'</div>'+
+   '<button class="bp" id="adbtn" onclick="watchAd()"'+((ad.ok&&!S.busy.ad)?'':' disabled')+'>🎬 '+esc(t('ad-btn'))+'</button>'+
+   (ad.ok?'':'<div style="font-size:12px;color:var(--yw);margin-top:8px;line-height:1.5">'+esc(ad.why)+'</div>')+
+   (S.rewardsLeft!=null&&isNative()?'<div style="font-size:12px;color:var(--dim);margin-top:6px">'+esc(t('ad-left'))+': '+S.rewardsLeft+'</div>':'')+'</div>'+
+   (guest?'<div class="warnb">'+esc(t('guest-warn'))+'</div>':'')+
+   '<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap"><button class="lnkb" onclick="openExt(OTO_CONFIG.TERMS_URL)">'+esc(t('s-terms-txt'))+'</button><button class="lnkb" onclick="openExt(OTO_CONFIG.PRIVACY_URL)">'+esc(t('s-priv-txt'))+'</button></div>';
+   return}
   el.innerHTML=
    '<div class="pgt">'+esc(t('prem-title'))+'</div><div class="pgs">'+esc(t('prem-sub'))+'</div>'+
    '<div class="balc"><div><div class="bn">'+S.bal.trial+'</div><div class="bl">'+esc(t('chip-trial'))+'</div></div><div><div class="bn">'+S.bal.paid+'</div><div class="bl">'+esc(t('chip-paid'))+'</div></div></div>'+
@@ -1617,7 +1673,7 @@ async function runAI(key,btns,ldr,errId,fn){
     await fn();
   }
   catch(e){
-    if(e&&e.code==='NO_CREDIT')needPaywall(key==='an'&&S.tier==='free'?'trial':'full');
+    if(e&&e.code==='NO_CREDIT')needPaywall(key==='an'&&S.tier==='free'?'trial':'full',{an:doAnalyze,ph:doPhConfirm,dam:doDam,cmp:doCmp}[key]);
     showE(errId,errMsg(e));
   }finally{setBusy(key,false,btns);$(ldr).classList.remove('on')}
 }
@@ -1629,8 +1685,8 @@ async function doAnalyze(){
   const c=readCar('h');
   if(!validCar(c)){showE('herr',t('err-fill'));return}
   const tier=S.tier;
-  if(tier==='full'&&!canFull()){needPaywall('full');return}
-  if(tier==='free'&&S.balKnown&&S.bal.trial<=0){needPaywall('trial');return}
+  if(tier==='full'&&!canFull()){needPaywall('full',doAnalyze);return}
+  if(tier==='free'&&S.balKnown&&(PAY?S.bal.trial:credits())<=0){needPaywall('trial',doAnalyze);return}
   await runAI('an',['hbtn'],'hldr','herr',async()=>{
     const mkt=getMkt(c.brand,c.model,c.year,c.km);
     const raw=await aiRun(tier==='free'?pFree(c,mkt):pFull(c,mkt,S.hPh?[S.hPh]:null));
@@ -1639,7 +1695,7 @@ async function doAnalyze(){
 }
 async function doPhScan(){
   if(!S.sPh){showE('pserr',t('err-photo'));return}
-  if(!canFull()){needPaywall('full');return}
+  if(PAY&&!canFull()){needPaywall('full');return}
   hideE('pserr');$('psconf').style.display='none';
   await runAI('ph',['psbtn'],'psldr','pserr',async()=>{
     const raw=await aiRun(pDetect(S.sPh));
@@ -1654,7 +1710,7 @@ async function doPhScan(){
 async function doPhConfirm(){
   const c=readCar('ps');
   if(!validCar(c)){showE('pserr',t('err-fill'));return}
-  if(!canFull()){needPaywall('full');return}
+  if(!canFull()){needPaywall('full',doPhConfirm);return}
   await runAI('ph',['psokbtn','psbtn'],'psldr','pserr',async()=>{
     const raw=await aiRun(pFull(c,null,[S.sPh]));
     const r=normFull(raw,c,{found:false},'photo');
@@ -1666,7 +1722,7 @@ async function doPhConfirm(){
 async function doDam(){
   const list=S.dPh.filter(Boolean);
   if(!list.length){showE('derr',t('err-dam'));return}
-  if(!canFull()){needPaywall('full');return}
+  if(!canFull()){needPaywall('full',doDam);return}
   await runAI('dam',['dbtn'],'dldr','derr',async()=>{
     const raw=await aiRun(pDam(list));
     const areas=arr(raw&&raw.areas,6).map(a=>{
@@ -1687,7 +1743,7 @@ function resetDam(silent){
 async function doCmp(){
   const c1=readCar('c1'),c2=readCar('c2');
   if(!validCar(c1)||!validCar(c2)){showE('cmperr',t('err-cmp'));return}
-  if(!canFull()){needPaywall('full');return}
+  if(!canFull()){needPaywall('full',doCmp);return}
   await runAI('cmp',['cmpbtn'],'cmpldr','cmperr',async()=>{
     const m1=getMkt(c1.brand,c1.model,c1.year,c1.km),m2=getMkt(c2.brand,c2.model,c2.year,c2.km);
     const raw=await aiRun(pCmp(c1,c2,m1,m2));
@@ -1703,7 +1759,7 @@ function upgradeResult(){
   const r=S.cur;if(!r||!r.car)return;
   const c=r.car;$('hb').value=c.brand||'';$('hm').value=c.model||'';$('hy').value=c.year||'';$('hkm').value=c.km||'';$('hp').value=c.price||'';
   S.tier='full';S.tierPicked=true;updTier();navigate('home');
-  if(canFull())doAnalyze();else needPaywall('full');
+  if(canFull())doAnalyze();else needPaywall('full',doAnalyze);
 }
 
 /* ---------- Puan yardımcıları ---------- */
@@ -1875,7 +1931,7 @@ function updSett(){
   $('s-ava').textContent=u.isGuest?'👤':((u.name||u.email||'?').trim()[0]||'?');
   $('s-name').textContent=u.name||(u.isGuest?t('guest-name'):'—');
   $('s-email').textContent=u.isGuest?t('guest-session'):(u.email||'—');
-  $('s-pst').textContent=S.balKnown?t('chip-trial')+' '+S.bal.trial+' · '+t('chip-paid')+' '+S.bal.paid:'—';
+  $('s-pst').textContent=S.balKnown?(PAY?t('chip-trial')+' '+S.bal.trial+' · '+t('chip-paid')+' '+S.bal.paid:credits()+' '+t('chip-trial')):'—';
   $('s-up-btn').style.display=u.isGuest?'':'none';$('s-pwd-btn').style.display=u.isGuest?'none':'';
   $('s-ai-st').textContent=aiConsentOn()?t('on'):t('off');
 }
@@ -1884,12 +1940,12 @@ function invWA(){openExt('https://wa.me/?text='+encodeURIComponent('🚗 OtoSkor
 async function cpyInv(){toast(await copyText(CFG.WEB_URL||'')?t('copy-ok'):t('copy-fail'))}
 function openFAQ(){
   const f=FAQ[S.lang]||FAQ.tr;
-  $('faq-body').innerHTML=f.map((x,i)=>'<div class="faq-item"><button class="faq-q" aria-expanded="false" aria-controls="faq-a-'+i+'" onclick="toggleFAQ('+i+',this)"><span>'+esc(x.q)+'</span><span id="faq-ico-'+i+'">+</span></button><div class="faq-a" id="faq-a-'+i+'">'+esc(x.a)+'</div></div>').join('');
+  $('faq-body').innerHTML=f.map((x,i)=>'<div class="faq-item"><button class="faq-q" aria-expanded="false" aria-controls="faq-a-'+i+'" onclick="toggleFAQ('+i+',this)"><span>'+esc(x.q)+'</span><span id="faq-ico-'+i+'">+</span></button><div class="faq-a" id="faq-a-'+i+'">'+esc(mailFix(x.a))+'</div></div>').join('');
   openM('m-faq');
 }
 function toggleFAQ(i,b){const a=$('faq-a-'+i);a.classList.toggle('on');const on=a.classList.contains('on');$('faq-ico-'+i).textContent=on?'−':'+';b.setAttribute('aria-expanded',on)}
-function openAbout(){$('about-body').innerHTML=ABOUT[S.lang]||ABOUT.tr;openM('m-about')}
-function openLegal(k){const d=LEGAL[k];if(!d)return;const x=d[S.lang]||d.tr;$('legt').textContent=x.t;$('legb').innerHTML=x.b;openM('m-legal')}
+function openAbout(){$('about-body').innerHTML=mailFix(ABOUT[S.lang]||ABOUT.tr);openM('m-about')}
+function openLegal(k){const d=LEGAL[k];if(!d)return;const x=d[S.lang]||d.tr;$('legt').textContent=x.t;$('legb').innerHTML=mailFix(x.b);openM('m-legal')}
 
 /* ---------- Bağlantı durumu ---------- */
 function netUpd(){const o=$('offb');if(o)o.classList.toggle('on',navigator.onLine===false)}
@@ -1901,7 +1957,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.user)sy
 (async function boot(){
   purgeLegacy();
   const l=lsGet('lang');S.lang=(l==='en'||l==='tr')?l:'tr';
-  applyLang();trapInit();netUpd();
+  applyLang();trapInit();netUpd();loadSupport();
   const A=plug('App');if(A&&A.addListener){try{A.addListener('backButton',()=>handleBack(true))}catch(e){}}
   if(/^https?:$/.test(location.protocol)){
     const lk=document.createElement('link');lk.rel='manifest';lk.href='manifest.json';document.head.appendChild(lk);
