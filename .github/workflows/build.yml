@@ -1,13 +1,40 @@
 name: Build and Sign AAB
 
+# Android (Play Store) AAB hatti. Tum Android yamalari scripts/patch-android.py icindedir.
+# Gerekli repo SECRET'lari : KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS (otoskor)
+# Opsiyonel repo VARIABLE : ADMOB_APP_ID (gercek AdMob uygulama kimligi; bos ise Google TEST kimligi)
+#                           TARGET_SDK (varsayilan 36; sorun olursa 35 = eski kanitli arac zinciri)
+# Repo kokunde            : google-services.json
+
 on:
   push:
     branches: [ main ]
+    # Yalnizca backend / magaza metni / dokuman degisince bos yere AAB uretme
+    paths-ignore:
+      - 'worker/**'
+      - 'store/**'
+      - '**.md'
+      - 'privacy.html'
+      - 'terms.html'
+      - 'delete-account.html'
+      - '.github/workflows/ios.yml'
+      - 'mobile/IOS_KURULUM.md'
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-aab-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      version_code: ${{ steps.ver.outputs.version_code }}
+      version_name: ${{ steps.ver.outputs.version_name }}
 
     steps:
       - uses: actions/checkout@v4
@@ -15,7 +42,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: '20'
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -26,10 +53,49 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
+      # Hatayi 10 dakikalik derlemeden SONRA degil, hemen goster. Sifre log'a yazilmaz.
+      - name: Preflight (secrets and files)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          set +x
+          fail=0
+          for v in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS; do
+            if [ -z "${!v}" ]; then echo "::error::Repo secret eksik: $v"; fail=1; fi
+          done
+          for f in index.html google-services.json package.json capacitor.config.json; do
+            if [ ! -f "$f" ]; then echo "::error::Repo kokunde dosya eksik: $f"; fail=1; fi
+          done
+          [ "$fail" = 0 ] || exit 1
+          # Base64 temiz olmali: bosluk / CR / LF at, coz, JKS/PKCS12 oldugunu ve alias'i dogrula
+          printf '%s' "$KEYSTORE_BASE64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/release.keystore" \
+            || { echo "::error::KEYSTORE_BASE64 gecerli base64 degil"; exit 1; }
+          chmod 600 "$RUNNER_TEMP/release.keystore"
+          if ! keytool -list -keystore "$RUNNER_TEMP/release.keystore" -storepass:env KEYSTORE_PASSWORD \
+                 -alias "$KEY_ALIAS" >/dev/null 2>&1; then
+            echo "::error::Keystore acilamadi veya alias bulunamadi (KEYSTORE_PASSWORD / KEY_ALIAS kontrol edin)"
+            exit 1
+          fi
+          echo "Preflight tamam: keystore ve alias gecerli."
+
+      - name: Compute version
+        id: ver
+        run: |
+          VERSION_CODE=$((100 + GITHUB_RUN_NUMBER))
+          VERSION_NAME="1.0.${GITHUB_RUN_NUMBER}"
+          echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
+          echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "versionCode=$VERSION_CODE versionName=$VERSION_NAME"
+
+      # Surumler package.json'da SABIT (Capacitor 5.7.4, admob 5.3.1, purchases-capacitor 7.7.1)
       - name: Install Dependencies
         run: |
-          npm init -y
-          npm install @capacitor/core@5.7.4 @capacitor/cli@5.7.4 @capacitor/android@5.7.4
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          npm ls --depth=0
 
       - name: Prepare Web Content
         run: |
@@ -38,39 +104,41 @@ jobs:
           cp manifest.json www/ 2>/dev/null || true
           cp sw.js www/ 2>/dev/null || true
           cp icon-192.png www/ 2>/dev/null || true
+          cmp index.html www/index.html   # privacy.html vb. yanlis dosya secilmesin
 
       - name: Capacitor Sync
         run: |
-          npx cap init "OtoSkor AI" "com.otoskor.ai" --web-dir www
-          npx cap add android
-          npx cap sync android
+          npx --no-install cap add android
+          npx --no-install cap sync android
 
       - name: Copy google-services.json
         run: |
           cp google-services.json android/app/google-services.json
 
-      - name: Patch Gradle and SDK
+      # Gradle 8.4, AGP 8.2.2, SDK 35, Kotlin stdlib, surum, AdMob kimligi, manifest, ikonlar
+      - name: Generate icons
         run: |
-          cd android
-          sed -i 's/gradle-8.0.2-all.zip/gradle-8.4-all.zip/g' gradle/wrapper/gradle-wrapper.properties
-          sed -i 's/compileSdkVersion = [0-9]*/compileSdkVersion = 35/g' variables.gradle
-          sed -i 's/targetSdkVersion = [0-9]*/targetSdkVersion = 35/g' variables.gradle
-          sed -i 's/com.android.tools.build:gradle:[0-9.]*/com.android.tools.build:gradle:8.2.2/g' build.gradle
-          echo "android.suppressUnsupportedCompileSdk=35" >> gradle.properties
-          sed -i 's/versionCode [0-9]*/versionCode 26/g' app/build.gradle
+          pip install --quiet pillow
+          python3 scripts/gen-icons.py
 
-      - name: Add Firebase dependency to build.gradle
+      - name: Patch Android project
+        env:
+          ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
+          KOTLIN_STDLIB_VERSION: ${{ vars.KOTLIN_STDLIB_VERSION }}
+          TARGET_SDK: ${{ vars.TARGET_SDK || '36' }}
         run: |
-          if ! grep -q "firebase-messaging" android/app/build.gradle; then
-            sed -i '/dependencies {/a\    implementation "com.google.firebase:firebase-messaging:23.4.0"' android/app/build.gradle
-            sed -i '/dependencies {/a\    implementation "com.google.firebase:firebase-analytics:21.5.0"' android/app/build.gradle
+          python3 scripts/patch-android.py
+          if [ -z "$ADMOB_APP_ID" ]; then
+            echo "::warning::ADMOB_APP_ID tanimli degil: Google TEST reklam uygulama kimligi kullaniliyor (gelir getirmez)."
           fi
-          if ! grep -q "google-services" android/build.gradle; then
-            sed -i '/dependencies {/a\        classpath "com.google.gms:google-services:4.4.1"' android/build.gradle
-          fi
-          if ! grep -q "apply plugin.*google-services" android/app/build.gradle; then
-            echo "apply plugin: 'com.google.gms.google-services'" >> android/app/build.gradle
-          fi
+
+      # AGP platform/build-tools'u kendisi de indirir; burada onceden kurup hatayi erkene cekiyoruz
+      - name: Install SDK platform and build-tools
+        env:
+          TARGET_SDK: ${{ vars.TARGET_SDK || '36' }}
+        run: |
+          sdkmanager "platforms;android-${TARGET_SDK}" "build-tools;35.0.0" >/dev/null
+          sdkmanager --list_installed | grep -E "platforms;android-${TARGET_SDK}|build-tools;35.0.0"
 
       - name: Build Unsigned AAB
         run: |
@@ -78,19 +146,91 @@ jobs:
           chmod +x gradlew
           ./gradlew bundleRelease --no-daemon
 
-      - name: Sign AAB
+      # Android 15+ icin 16 KB sayfa boyutu: AAB'de yerel (.so) kutuphane var mi?
+      - name: Check native libs (16 KB page size)
         run: |
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > release.keystore
-          jarsigner -keystore release.keystore \
-            -storepass "${{ secrets.KEYSTORE_PASSWORD }}" \
-            -keypass "${{ secrets.KEYSTORE_PASSWORD }}" \
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          SO=$(unzip -l "$AAB" | grep -E '\.so$' || true)
+          if [ -z "$SO" ]; then
+            echo "AAB'de .so yok: 16 KB uyumu sorunsuz."
+          else
+            echo "::warning::AAB yerel kutuphane iceriyor; 16 KB uyumunu kontrol edin (mobile/RELEASE_ANDROID.md)"
+            echo "$SO"
+          fi
+
+      - name: Sign AAB
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          set +x
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          test -f "$AAB"
+          jarsigner -keystore "$RUNNER_TEMP/release.keystore" \
+            -storepass:env KEYSTORE_PASSWORD \
+            -keypass:env KEYSTORE_PASSWORD \
             -digestalg SHA-256 \
             -sigalg SHA256withRSA \
-            android/app/build/outputs/bundle/release/app-release.aab \
-            "${{ secrets.KEY_ALIAS }}"
+            "$AAB" \
+            "$KEY_ALIAS"
+          jarsigner -verify "$AAB" | grep -q "jar verified" \
+            || { echo "::error::AAB imza dogrulamasi basarisiz"; exit 1; }
+          echo "AAB imzalandi ve dogrulandi."
+
+      - name: Collect release info
+        env:
+          ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
+        run: |
+          mkdir -p dist
+          SRC=android/app/build/outputs/bundle/release/app-release.aab
+          AAB="dist/otoskor-${VERSION_NAME}-vc${VERSION_CODE}.aab"
+          cp "$SRC" "$AAB"
+          SHA=$(sha256sum "$AAB" | cut -d' ' -f1)
+          SIZE=$(du -h "$AAB" | cut -f1)
+          if [ -z "$ADMOB_APP_ID" ]; then ADS="TEST (gercek kimlik tanimsiz)"; else ADS="GERCEK"; fi
+          {
+            echo "versionCode : $VERSION_CODE"
+            echo "versionName : $VERSION_NAME"
+            echo "run_number  : $GITHUB_RUN_NUMBER"
+            echo "commit      : $GITHUB_SHA"
+            echo "aab         : $(basename "$AAB") ($SIZE)"
+            echo "sha256      : $SHA"
+            echo "admob       : $ADS"
+            echo "minify      : kapali (mapping.txt yok)"
+            echo "plugins     :"
+            npm ls --depth=0 2>/dev/null | tail -n +2 | sed 's/^/  /'
+          } > dist/build-info.txt
+          MAP=android/app/build/outputs/mapping/release/mapping.txt
+          if [ -f "$MAP" ]; then cp "$MAP" dist/mapping.txt; fi
+          {
+            echo "### Android AAB"
+            echo ""
+            echo "| | |"
+            echo "|---|---|"
+            echo "| versionCode | **$VERSION_CODE** |"
+            echo "| versionName | **$VERSION_NAME** |"
+            echo "| Dosya | \`$(basename "$AAB")\` ($SIZE) |"
+            echo "| SHA-256 | \`$SHA\` |"
+            echo "| AdMob | $ADS |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          cat dist/build-info.txt
 
       - name: Upload Signed Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: otoskor-v26-signed
-          path: android/app/build/outputs/bundle/release/app-release.aab
+          name: otoskor-aab-vc${{ steps.ver.outputs.version_code }}-signed
+          path: dist/otoskor-*.aab
+          if-no-files-found: error
+
+      - name: Upload build info and mapping
+        uses: actions/upload-artifact@v4
+        with:
+          name: otoskor-aab-vc${{ steps.ver.outputs.version_code }}-info
+          path: |
+            dist/build-info.txt
+            dist/mapping.txt
+          if-no-files-found: warn
+
+      - name: Remove keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.keystore"
