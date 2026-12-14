@@ -100,7 +100,12 @@ jobs:
         run: |
           set +x
           mkdir -p "$HOME/.private_keys"
-          printf '%s' "$ASC_KEY_P8_BASE64" | tr -d ' \r\n' | base64 --decode > "$HOME/.private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          # Secret ya .p8 icerigi (-----BEGIN ile baslar, oldugu gibi yapistirilir) ya da onun base64'u olabilir.
+          if printf '%s' "$ASC_KEY_P8_BASE64" | grep -q "BEGIN PRIVATE KEY"; then
+            printf '%s\n' "$ASC_KEY_P8_BASE64" | tr -d '\r' > "$HOME/.private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          else
+            printf '%s' "$ASC_KEY_P8_BASE64" | tr -d ' \r\n' | base64 --decode > "$HOME/.private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          fi
           chmod 600 "$HOME/.private_keys/AuthKey_${ASC_KEY_ID}.p8"
           head -c 11 "$HOME/.private_keys/AuthKey_${ASC_KEY_ID}.p8" | grep -q "BEGIN" || { echo "::error::ASC_KEY_P8_BASE64 gecerli bir .p8 degil"; exit 1; }
 
