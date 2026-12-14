@@ -179,6 +179,30 @@ jobs:
             || { echo "::error::AAB imza dogrulamasi basarisiz"; exit 1; }
           echo "AAB imzalandi ve dogrulandi."
 
+      # Telefonda denemek icin evrensel APK (ayni anahtarla imzali). Play'e AAB gider, APK sadece test icindir.
+      - name: Build test APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          set +x
+          curl -sL -o "$RUNNER_TEMP/bundletool.jar" https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          java -jar "$RUNNER_TEMP/bundletool.jar" build-apks --bundle="$AAB" --mode=universal \
+            --output="$RUNNER_TEMP/test.apks" \
+            --ks="$RUNNER_TEMP/release.keystore" --ks-pass=env:KEYSTORE_PASSWORD \
+            --ks-key-alias="$KEY_ALIAS" --key-pass=env:KEYSTORE_PASSWORD
+          mkdir -p dist
+          unzip -p "$RUNNER_TEMP/test.apks" universal.apk > dist/otoskor-test.apk
+          ls -l dist/otoskor-test.apk
+
+      - name: Upload test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: otoskor-test-apk
+          path: dist/otoskor-test.apk
+          if-no-files-found: error
+
       - name: Collect release info
         env:
           ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
