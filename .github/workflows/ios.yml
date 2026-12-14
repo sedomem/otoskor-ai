@@ -120,6 +120,18 @@ jobs:
           IOS_PROFILE_NAME: ${{ steps.assets.outputs.profile_name }}
         run: |
           python3 scripts/patch-ios.py
+          # @capacitor-community/admob 5.x eski UMP API'sini (UMPConsentStatus...) kullanir; UMP 3.x isimleri degistirdi -> 2.x'e sabitle
+          python3 - <<'PY'
+          import re
+          p = "ios/App/Podfile"
+          s = open(p).read()
+          if "GoogleUserMessagingPlatform" not in s:
+              s, n = re.subn(r"(target 'App' do\n)", r"\1  pod 'GoogleUserMessagingPlatform', '~> 2.7'\n", s, count=1)
+              assert n == 1, "Podfile: target 'App' bulunamadi"
+              open(p, "w").write(s)
+          PY
+          grep -n "GoogleUserMessagingPlatform" ios/App/Podfile
+          (cd ios/App && pod install)
           if [ -z "$ADMOB_IOS_APP_ID" ]; then
             echo "::warning::ADMOB_IOS_APP_ID tanimli degil: Google TEST reklam kimligi kullaniliyor."
           fi
