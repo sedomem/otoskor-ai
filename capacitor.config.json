@@ -1,0 +1,16 @@
+{
+  "appId": "com.otoskor.ai",
+  "appName": "OtoSkor AI",
+  "webDir": "www",
+  "backgroundColor": "#101b22",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "always",
+    "backgroundColor": "#101b22"
+  }
+}
