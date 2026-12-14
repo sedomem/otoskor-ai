@@ -7,9 +7,9 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:450631287656:android:d9b8274a3a40ecd55dccdd",
+        "mobilesdk_app_id": "1:450631287656:android:3e73545b41d012b05dccdd",
         "android_client_info": {
-          "package_name": "com.otoskor.ai"
+          "package_name": "com.otoskor.analiz"
         }
       },
       "oauth_client": [],
