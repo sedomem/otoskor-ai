@@ -1569,6 +1569,7 @@ function pCmp(c1,c2,m1,m2){
 /* ---------- Sonuç normalleştirme (eksik alan → güvenli varsayılan) ---------- */
 function nScore(v){const n=toNum(v);return n==null?null:Math.max(0,Math.min(10,Math.round(n*10)/10))}
 function nBd(b){const o={};['reliability','market_fairness','fuel_efficiency','age_value_ratio','turkey_popularity'].forEach(k=>{const n=toNum(b&&b[k]);o[k]=n==null?null:Math.max(0,Math.min(10,Math.round(n)))});return o}
+function tp(v){const n=toNum(v);return n==null||n<=0?null:Math.round(n)} /* düz TL, bin ölçekleme yok */
 function nRange(a,b){let lo=tl(a),hi=tl(b);if(lo&&hi&&lo>hi){const x=lo;lo=hi;hi=x}return{min:lo,max:hi}}
 function nSev(v){return['high','medium','low'].includes(v)?v:'medium'}
 function nSev2(v){return['minor','moderate','severe'].includes(v)?v:'moderate'}
@@ -1586,10 +1587,10 @@ function normFull(raw,c,mkt,type){
   const sp=raw.specs&&typeof raw.specs==='object'?raw.specs:{};
   r.comment=str(raw.comment,700);r.breakdown=nBd(raw.breakdown);
   r.specs={engine:str(sp.engine,80),fuel:str(sp.fuel||sp.fuel_type,40),consumption:str(sp.consumption,60),transmission:str(sp.transmission,60),power:str(sp.power_hp||sp.power,40)};
-  r.issues=arr(raw.issues,5).map(i=>({issue:str(i&&i.issue,100),severity:nSev(i&&i.severity),desc:str(i&&i.desc,260),src:str(i&&i.source,40)})).filter(i=>i.issue);
+  r.issues=arr(raw.issues,5).map(i=>({issue:str(i&&i.issue,100),severity:nSev(i&&i.severity),desc:str(i&&i.desc,260),src:raw.__gr?str(i&&i.source,40):''})).filter(i=>i.issue);
   r.ownership=str(raw.ownership_annual,140);r.ownVerified=!!raw.__gr;
-  r.ownDetail=arr(raw.ownership_detail,8).map(x=>({i:str(x&&x.item,50),v:tl(x&&x.tl)})).filter(x=>x.i&&x.v);
-  const ef=nRange(raw.expertise_fee&&raw.expertise_fee.min,raw.expertise_fee&&raw.expertise_fee.max);r.expFee=r.ownVerified&&ef.min&&ef.max?ef:null;
+  r.ownDetail=arr(raw.ownership_detail,8).map(x=>({i:str(x&&x.item,50),v:tp(x&&x.tl)})).filter(x=>x.i&&x.v);
+  let em=tp(raw.expertise_fee&&raw.expertise_fee.min),ex=tp(raw.expertise_fee&&raw.expertise_fee.max);if(em&&ex&&em>ex){const q=em;em=ex;ex=q}r.expFee=r.ownVerified&&em&&ex?{min:em,max:ex}:null;
   const dp=toNum(raw.depreciation_3yr_pct);r.depr=dp==null?null:Math.max(0,Math.min(100,Math.round(dp)));
   const ng=raw.negotiation&&typeof raw.negotiation==='object'?raw.negotiation:{};
   r.nego={offer:tl(ng.offer_tl),args:arr(ng.arguments,5).map(x=>str(x,220)).filter(Boolean),qs:arr(ng.questions,5).map(x=>str(x,220)).filter(Boolean)};
