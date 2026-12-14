@@ -6,7 +6,7 @@ name: Build iOS
 #   APPLE_TEAM_ID                 10 karakterli Team ID
 #   IOS_CERT_P12_BASE64           "Apple Distribution" sertifikasi (.p12) base64
 #   IOS_CERT_PASSWORD             .p12 sifresi
-#   IOS_PROVISION_PROFILE_BASE64  App Store tipi provisioning profile (.mobileprovision) base64, bundle id: com.otoskor.ai
+#   IOS_PROVISION_PROFILE_BASE64  App Store tipi provisioning profile (.mobileprovision) base64, bundle id: com.otoskor.analiz
 #   ASC_KEY_ID                    App Store Connect API anahtari kimligi
 #   ASC_ISSUER_ID                 App Store Connect Issuer ID
 #   ASC_KEY_P8_BASE64             AuthKey_XXXX.p8 dosyasinin base64'u
@@ -24,7 +24,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  BUNDLE_ID: com.otoskor.ai
+  BUNDLE_ID: com.otoskor.analiz
 
 jobs:
   ios:
@@ -61,7 +61,7 @@ jobs:
         run: |
           set +x
           missing=""
-          for v in APPLE_TEAM_ID IOS_CERT_P12_BASE64 IOS_CERT_PASSWORD IOS_PROVISION_PROFILE_BASE64 ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8_BASE64; do
+          for v in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8_BASE64; do
             [ -n "${!v}" ] || missing="$missing $v"
           done
           if [ -z "$missing" ]; then
@@ -90,51 +90,19 @@ jobs:
           npx --no-install cap add ios
           npx --no-install cap sync ios
 
-      - name: Install signing assets
+      # Otomatik imza: Apple API anahtari ile Xcode sertifika/profili kendisi olusturur (elle .p12/.mobileprovision gerekmez).
+      - name: Install App Store Connect API key
         id: assets
         if: steps.sign.outputs.ready == 'true'
         env:
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          IOS_CERT_P12_BASE64: ${{ secrets.IOS_CERT_P12_BASE64 }}
-          IOS_CERT_PASSWORD: ${{ secrets.IOS_CERT_PASSWORD }}
-          IOS_PROVISION_PROFILE_BASE64: ${{ secrets.IOS_PROVISION_PROFILE_BASE64 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
         run: |
           set +x
-          KC="$RUNNER_TEMP/otoskor-signing.keychain-db"
-          KCPW="$(uuidgen)"
-          echo "::add-mask::$KCPW"
-          security create-keychain -p "$KCPW" "$KC"
-          security set-keychain-settings -lut 21600 "$KC"
-          security unlock-keychain -p "$KCPW" "$KC"
-          printf '%s' "$IOS_CERT_P12_BASE64" | tr -d ' \r\n' | base64 --decode > "$RUNNER_TEMP/cert.p12"
-          security import "$RUNNER_TEMP/cert.p12" -P "$IOS_CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KC" >/dev/null
-          security set-key-partition-list -S apple-tool:,apple: -k "$KCPW" "$KC" >/dev/null
-          EXISTING_KCS="$(security list-keychains -d user | tr -d '"')"
-          # shellcheck disable=SC2086  # bilincli kelime bolme: her keychain yolu ayri arguman
-          security list-keychains -d user -s "$KC" $EXISTING_KCS
-          rm -f "$RUNNER_TEMP/cert.p12"
-
-          printf '%s' "$IOS_PROVISION_PROFILE_BASE64" | tr -d ' \r\n' | base64 --decode > "$RUNNER_TEMP/profile.mobileprovision"
-          security cms -D -i "$RUNNER_TEMP/profile.mobileprovision" > "$RUNNER_TEMP/profile.plist"
-          PB=/usr/libexec/PlistBuddy
-          UUID=$($PB -c "Print :UUID" "$RUNNER_TEMP/profile.plist")
-          NAME=$($PB -c "Print :Name" "$RUNNER_TEMP/profile.plist")
-          APPID=$($PB -c "Print :Entitlements:application-identifier" "$RUNNER_TEMP/profile.plist")
-          PTEAM=$($PB -c "Print :TeamIdentifier:0" "$RUNNER_TEMP/profile.plist")
-          if [ "$APPID" != "$APPLE_TEAM_ID.$BUNDLE_ID" ] || [ "$PTEAM" != "$APPLE_TEAM_ID" ]; then
-            echo "::error::Provisioning profile $APPLE_TEAM_ID.$BUNDLE_ID ile eslesmiyor (profildeki: $APPID)"; exit 1
-          fi
-          if $PB -c "Print :ProvisionedDevices" "$RUNNER_TEMP/profile.plist" >/dev/null 2>&1; then
-            echo "::error::Bu profil App Store tipi degil (cihaz listeli). 'App Store' dagitim profili olusturun."; exit 1
-          fi
-          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
-          cp "$RUNNER_TEMP/profile.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$UUID.mobileprovision"
-          {
-            echo "keychain=$KC"
-            echo "profile_name=$NAME"
-            echo "profile_uuid=$UUID"
-          } >> "$GITHUB_OUTPUT"
-          echo "Profil yuklendi: $NAME"
+          mkdir -p "$HOME/.private_keys"
+          printf '%s' "$ASC_KEY_P8_BASE64" | tr -d ' \r\n' | base64 --decode > "$HOME/.private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          chmod 600 "$HOME/.private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          head -c 11 "$HOME/.private_keys/AuthKey_${ASC_KEY_ID}.p8" | grep -q "BEGIN" || { echo "::error::ASC_KEY_P8_BASE64 gecerli bir .p8 degil"; exit 1; }
 
       - name: Patch iOS project
         env:
@@ -142,7 +110,7 @@ jobs:
           IOS_MARKETING_VERSION: '1.0'
           ADMOB_IOS_APP_ID: ${{ vars.ADMOB_IOS_APP_ID }}
           IOS_ATT_TRACKING: ${{ vars.IOS_ATT_TRACKING }}
-          IOS_SIGN_MANUAL: ${{ steps.sign.outputs.ready == 'true' && '1' || '0' }}
+          IOS_SIGN_MANUAL: '0'
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           IOS_PROFILE_NAME: ${{ steps.assets.outputs.profile_name }}
         run: |
@@ -156,7 +124,8 @@ jobs:
         if: steps.sign.outputs.ready == 'true'
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          KC: ${{ steps.assets.outputs.keychain }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           set -o pipefail
           xcodebuild archive \
@@ -165,14 +134,19 @@ jobs:
             -configuration Release \
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$HOME/.private_keys/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
-            OTHER_CODE_SIGN_FLAGS="--keychain $KC"
+            CODE_SIGN_STYLE=Automatic
 
       - name: Export IPA (signed)
         if: steps.sign.outputs.ready == 'true'
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          PROFILE_NAME: ${{ steps.assets.outputs.profile_name }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           set -o pipefail
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
@@ -182,10 +156,7 @@ jobs:
           <dict>
             <key>method</key><string>app-store-connect</string>
             <key>teamID</key><string>$APPLE_TEAM_ID</string>
-            <key>signingStyle</key><string>manual</string>
-            <key>signingCertificate</key><string>Apple Distribution</string>
-            <key>provisioningProfiles</key>
-            <dict><key>$BUNDLE_ID</key><string>$PROFILE_NAME</string></dict>
+            <key>signingStyle</key><string>automatic</string>
             <key>uploadSymbols</key><true/>
             <key>stripSwiftSymbols</key><true/>
             <key>manageAppVersionAndBuildNumber</key><false/>
@@ -195,7 +166,11 @@ jobs:
           xcodebuild -exportArchive \
             -archivePath "$RUNNER_TEMP/App.xcarchive" \
             -exportPath "$RUNNER_TEMP/export" \
-            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist"
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$HOME/.private_keys/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
           mkdir -p dist
           cp "$RUNNER_TEMP/export/App.ipa" "dist/otoskor-ios-${{ github.run_number }}.ipa"
           ls -lh dist
@@ -215,12 +190,7 @@ jobs:
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
         run: |
-          set +x
-          mkdir -p "$HOME/.private_keys"
-          printf '%s' "$ASC_KEY_P8_BASE64" | tr -d ' \r\n' | base64 --decode > "$HOME/.private_keys/AuthKey_${ASC_KEY_ID}.p8"
-          chmod 600 "$HOME/.private_keys/AuthKey_${ASC_KEY_ID}.p8"
           xcrun altool --upload-app --type ios \
             -f "dist/otoskor-ios-${{ github.run_number }}.ipa" \
             --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
@@ -270,6 +240,6 @@ jobs:
       - name: Cleanup signing assets
         if: always()
         run: |
-          security delete-keychain "$RUNNER_TEMP/otoskor-signing.keychain-db" 2>/dev/null || true
+          rm -rf "$HOME/.private_keys" 2>/dev/null || true
           rm -rf "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/.private_keys" \
                  "$RUNNER_TEMP/profile.mobileprovision" "$RUNNER_TEMP/profile.plist" "$RUNNER_TEMP/cert.p12"
