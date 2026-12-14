@@ -21,7 +21,7 @@ window.OTO_CONFIG = {
   STORE_URLS: { android:'market://details?id=com.otoskor.analiz', androidWeb:'https://play.google.com/store/apps/details?id=com.otoskor.analiz', ios:'https://apps.apple.com/app/idAPPLE_APP_ID' },
   SUPPORT_EMAIL: 'sedomem@gmail.com',
   PRIVACY_URL:'https://sedomem.github.io/otoskor-ai/privacy.html', TERMS_URL:'https://sedomem.github.io/otoskor-ai/terms.html', DELETE_URL:'https://sedomem.github.io/otoskor-ai/delete-account.html',
-  WEB_URL:'https://sedomem.github.io/otoskor-ai/'
+  WEB_URL:'https://play.google.com/store/apps/details?id=com.otoskor.analiz'
 };
 </script>
 <style>
@@ -1855,7 +1855,7 @@ async function dlShare(){
   const rng=r.mkt&&r.mkt.found?fmtTL(r.mkt.min_r)+' – '+fmtTL(r.mkt.max_r):(r.price&&r.price.min&&r.price.max?fmtTL(r.price.min)+' – '+fmtTL(r.price.max):'');
   if(rng){x.fillStyle='#8fc0de';x.font='13px Arial';x.fillText(rng+' ('+t('share-est')+')',28,215)}
   x.fillStyle='#f59e0b';x.font='12px Arial';x.fillText(t('disc-short'),28,300);
-  x.fillStyle='rgba(60,175,246,.5)';x.font='10px Arial';x.textAlign='right';x.fillText(String(CFG.WEB_URL||'').replace(/^https?:\/\//,''),572,328);
+  x.fillStyle='rgba(60,175,246,.5)';x.font='10px Arial';x.textAlign='right';x.fillText('OtoSkor AI • Google Play',572,328);
   cv.toBlob(async b=>{if(!b){toast(t('dl-fail'));return}const ok=await saveFile(b,'otoskor-'+String(r.car.brand||'arac').replace(/\W+/g,'-')+'.png');toast(ok?t('dl-ok'):t('dl-fail'))},'image/png');
 }
 function openDetail(){
