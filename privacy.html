@@ -48,7 +48,7 @@ footer{text-align:center;font-size:13px;color:#777;margin-top:40px;padding-top:2
   <h1>Gizlilik Politikası ve KVKK Aydınlatma Metni</h1>
   <div class="date">Son Güncelleme: 13 Aralık 2026</div>
 
-  <p>Bu metin, OtoSkor AI mobil uygulamasını (paket adı <strong>com.otoskor.ai</strong>) kullandığınızda hangi kişisel verilerin işlendiğini, kimlerle paylaşıldığını, ne kadar süre saklandığını ve haklarınızı açıklar. 6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) m.10 kapsamındaki aydınlatma yükümlülüğümüzü de yerine getirir.</p>
+  <p>Bu metin, OtoSkor AI mobil uygulamasını (paket adı <strong>com.otoskor.analiz</strong>) kullandığınızda hangi kişisel verilerin işlendiğini, kimlerle paylaşıldığını, ne kadar süre saklandığını ve haklarınızı açıklar. 6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) m.10 kapsamındaki aydınlatma yükümlülüğümüzü de yerine getirir.</p>
 
   <div class="box"><strong>Kısaca:</strong> Yüklediğiniz araç fotoğrafları ve yazdığınız metinler yalnızca analiz için yapay zekâ sağlayıcılarına iletilir; bizim sunucumuzda kalıcı olarak saklanmaz. Analiz geçmişiniz cihazınızda tutulur. Hesabınızı uygulamadan (Ayarlar → Profil → Hesabı Sil) silebilirsiniz.</div>
 
@@ -59,9 +59,9 @@ footer{text-align:center;font-size:13px;color:#777;margin-top:40px;padding-top:2
   <ul>
     <li><strong>Hesap bilgileri (Firebase Authentication):</strong> E-posta ile giriş yaparsanız e-posta adresiniz ve şifreniz (şifre Firebase tarafından özetlenerek/hash saklanır; biz düz metin görmeyiz). “Misafir” girişte e-posta alınmaz; rastgele bir anonim kullanıcı kimliği (uid) oluşturulur. Misafir hesabı daha sonra e-postaya yükseltirseniz aynı uid ve haklarınız korunur.</li>
     <li><strong>Analiz içeriği:</strong> Analiz için girdiğiniz araç bilgileri/metinler ve yüklediğiniz araç fotoğrafları. Bunlar yalnızca analiz isteğiniz sırasında sunucumuz üzerinden yapay zekâ sağlayıcılarına iletilir ve sunucumuzda kalıcı olarak saklanmaz.</li>
-    <li><strong>Hak/bakiye kayıtları (Cloudflare KV):</strong> Hesabınıza bağlı kullanım hakkı bakiyeniz (ücretli ve ücretsiz deneme), günlük reklam ödülü sayaçları, kötüye kullanımı önleyen kısa ömürlü istek sayaçları (kullanıcı kimliği ve/veya IP adresi bazlı) ve satın alma bildirimlerinin tekrar işlenmesini önleyen işlem kimlikleri.</li>
-    <li><strong>Satın alma bilgileri:</strong> Hangi paketi satın aldığınız, işlem kimliği ve iade durumu. Kart/ödeme bilgilerinizi biz görmeyiz ve saklamayız; ödemeyi Google Play veya Apple App Store alır.</li>
-    <li><strong>Reklam verileri:</strong> Ödüllü reklam izlediğinizde Google AdMob; cihazınızın reklam kimliğini ve reklam etkileşimlerini işleyebilir.</li>
+    <li><strong>Hak/bakiye kayıtları (Cloudflare KV):</strong> Hesabınıza bağlı analiz hakkı bakiyeniz, günlük reklam ödülü sayaçları ve kötüye kullanımı önleyen kısa ömürlü istek sayaçları (kullanıcı kimliği ve/veya IP adresinin tek yönlü özeti bazlı).</li>
+    <li><strong>Satın alma:</strong> Uygulamada şu an ücretli satın alma yoktur; ödeme bilgisi toplanmaz.</li>
+    <li><strong>Reklam verileri:</strong> Ödüllü video izlediğinizde ve uygulama içinde şerit reklam gösterildiğinde Google AdMob; cihazınızın reklam kimliğini ve reklam etkileşimlerini işleyebilir.</li>
     <li><strong>Cihazda tutulanlar:</strong> Analiz geçmişiniz ve uygulama tercihleriniz cihazınızın yerel depolamasında kalır; sunucularımıza yüklenmez. Uygulamayı silerseniz bu veriler de silinir.</li>
   </ul>
   <p>Konum, rehber, mikrofon verisi toplamayız. Kamera/galeri erişimi yalnızca sizin seçtiğiniz fotoğrafı yüklemek içindir.</p>
@@ -69,7 +69,7 @@ footer{text-align:center;font-size:13px;color:#777;margin-top:40px;padding-top:2
 
   <h2>3. İşleme Amaçları ve Hukuki Sebepler</h2>
   <ul>
-    <li>Analiz hizmetini sunmak, hesabınızı yönetmek, kullanım hakkı bakiyenizi tutmak ve satın aldığınız paketleri tanımlamak — <em>sözleşmenin kurulması/ifası</em> (KVKK m.5/2-c).</li>
+    <li>Analiz hizmetini sunmak, hesabınızı yönetmek, analiz hakkı bakiyenizi tutmak — <em>sözleşmenin kurulması/ifası</em> (KVKK m.5/2-c).</li>
     <li>Kötüye kullanımı ve dolandırıcılığı önlemek, güvenliği sağlamak — <em>meşru menfaat</em> (m.5/2-f).</li>
     <li>Vergi/ticari kayıt ve iade yükümlülükleri — <em>kanuni yükümlülük</em> (m.5/2-ç).</li>
     <li>Reklam gösterimi ve yurt dışına aktarım gerektiren yapay zekâ analizi — uygulamada gösterilen bilgilendirme ve <em>açık rızanız</em>/talebiniz (m.5/1, m.9).</li>
@@ -83,8 +83,7 @@ footer{text-align:center;font-size:13px;color:#777;margin-top:40px;padding-top:2
     <tr><td>Cloudflare (Workers, KV, Workers AI)</td><td>Sunucu (API), hak kayıtları, AI sağlayıcılarından biri</td><td>İstekler, uid, bakiye kayıtları, IP (sayaçlar), analiz içeriği (iletim sırasında)</td></tr>
     <tr><td>Google Gemini API</td><td>Yapay zekâ analizi (öncelikli sağlayıcı)</td><td>Analiz metni ve fotoğrafları</td></tr>
     <tr><td>Anthropic (isteğe bağlı, yedek)</td><td>Yapay zekâ analizi; yalnızca diğer sağlayıcılar başarısız olursa ve yapılandırılmışsa</td><td>Analiz metni ve fotoğrafları</td></tr>
-    <tr><td>Google AdMob</td><td>Ödüllü reklam</td><td>Reklam kimliği, cihaz/reklam etkileşim verisi</td></tr>
-    <tr><td>RevenueCat</td><td>Satın alma doğrulama ve hak tanımlama</td><td>uid (kullanıcı kimliği), satın alma kayıtları</td></tr>
+    <tr><td>Google AdMob</td><td>Ödüllü video ve şerit reklam, reklam izin formu</td><td>Reklam kimliği, cihaz/reklam etkileşim verisi</td></tr>
     <tr><td>Google Play / Apple App Store</td><td>Ödeme ve faturalama</td><td>Ödeme verilerinizi bu mağazalar işler; biz görmeyiz</td></tr>
   </table></div>
   <p>Yapay zekâ sağlayıcıları sırayla denenir (önce Google Gemini, ardından Cloudflare Workers AI, yapılandırılmışsa Anthropic). Analizinizi hangisinin yanıtladığı uygulamada görünebilir.</p>
@@ -96,7 +95,6 @@ footer{text-align:center;font-size:13px;color:#777;margin-top:40px;padding-top:2
     <li><strong>Analiz fotoğrafları/metinleri:</strong> Sunucumuzda kalıcı saklanmaz; yalnızca isteğin işlenmesi süresince iletilir. Sağlayıcılardaki saklama o sağlayıcıların kendi şartlarına tabidir (bkz. Bölüm 4).</li>
     <li><strong>Hesap ve hak/bakiye kaydı:</strong> Hesabınız silinene kadar. Hesap silme isteğinde bu kayıtlar silinir (bkz. Bölüm 7).</li>
     <li><strong>İstek sayaçları ve işlem kimlikleri:</strong> Kısa ömürlüdür (dakika/gün penceresi veya süre sınırlı), süresi dolunca otomatik silinir.</li>
-    <li><strong>Satın alma kayıtları:</strong> Mağazalar ve RevenueCat’te, vergi/ticari kayıt ve iade mevzuatının gerektirdiği süre boyunca tutulabilir.</li>
     <li><strong>Cihazdaki geçmiş:</strong> Siz silene veya uygulamayı kaldırana kadar cihazınızda kalır.</li>
   </ul>
 
@@ -110,16 +108,16 @@ footer{text-align:center;font-size:13px;color:#777;margin-top:40px;padding-top:2
     <li><strong>Web sayfası:</strong> <a href="delete-account.html">delete-account.html</a> adımları ve talep şablonu.</li>
     <li><strong>E-posta:</strong> Uygulamaya erişemiyorsanız <a href="mailto:sedomem@gmail.com">sedomem@gmail.com</a> adresine yazın.</li>
   </ul>
-  <p>Satın alma kaydının RevenueCat tarafındaki kopyası için ayrıca silme/anonimleştirme talebi iletilir; mağazalardaki işlem kayıtları mağazaların kendi politikalarına ve yasal saklama yükümlülüklerine tabidir. Silinmeyen veriler ve nedenleri <a href="delete-account.html">hesap silme sayfasında</a> açıklanmıştır.</p>
+  <p>Silinmeyen veriler ve nedenleri <a href="delete-account.html">hesap silme sayfasında</a> açıklanmıştır.</p>
 
   <h2>8. Güvenlik</h2>
   <p>Uygulama ile sunucumuz arasındaki iletişim HTTPS (TLS) ile şifrelenir. Sunucu, isteklerinizi Firebase kimlik doğrulama belirteci ile doğrular; yapay zekâ ve ödeme sağlayıcılarının anahtarları uygulamada değil sunucuda tutulur ve günlüklerde belirteç veya kişisel içerik tutulmaz. Hiçbir sistem tamamen güvenli değildir; kullanım hakkı kayıtları en iyi çaba esasıyla tutulur.</p>
 
   <h2>9. Çocuklar</h2>
-  <p>OtoSkor AI, araç alım-satım bağlamı ve ücretli paket satışı nedeniyle <strong>18 yaş ve üzeri</strong> kullanıcılara yöneliktir. 13 yaşın altındaki çocuklardan bilerek kişisel veri toplamayız; böyle bir durumu fark edersek ilgili hesabı ve verileri sileriz. Çocuğunuzun uygulamayı kullandığını düşünüyorsanız bize yazın.</p>
+  <p>OtoSkor AI, araç alım-satım bağlamı nedeniyle <strong>18 yaş ve üzeri</strong> kullanıcılara yöneliktir. 13 yaşın altındaki çocuklardan bilerek kişisel veri toplamayız; böyle bir durumu fark edersek ilgili hesabı ve verileri sileriz. Çocuğunuzun uygulamayı kullandığını düşünüyorsanız bize yazın.</p>
 
   <h2>10. Reklamlar ve İzleme</h2>
-  <p>Uygulama, ücretsiz deneme hakkı kazanmanız için isteğe bağlı ödüllü reklamlar gösterir. iOS’ta cihazlar arası izleme için izniniz (App Tracking Transparency) istenirse, reddederek kişiselleştirilmiş reklam kimliğinin kullanımını engelleyebilirsiniz; Android’de reklam kimliğinizi cihaz ayarlarından sıfırlayabilir veya silebilirsiniz. Reklam izlemek zorunlu değildir; satın alma yoluyla da hak kazanabilirsiniz.</p>
+  <p>Uygulama ücretsizdir ve reklamlarla desteklenir: analiz hakkı kazanmak için ödüllü videolar ve ekranın altında şerit reklamlar gösterilir. İlk açılışta, gerekiyorsa Google’ın reklam izin formu (UMP) ile kişiselleştirilmiş reklamlara izin verip vermeyeceğiniz sorulur; tercihinizi daha sonra değiştirebilirsiniz. iOS’ta App Tracking Transparency iznini reddedebilirsiniz; Android’de reklam kimliğinizi cihaz ayarlarından sıfırlayabilir veya silebilirsiniz.</p>
 
   <h2>11. Politika Değişiklikleri</h2>
   <p>Bu politikayı güncelleyebiliriz. Önemli değişiklikler uygulama içinden ve bu sayfadaki “Son Güncelleme” tarihi ile duyurulur.</p>
@@ -133,10 +131,10 @@ footer{text-align:center;font-size:13px;color:#777;margin-top:40px;padding-top:2
   <h2 id="english">English Summary</h2>
   <p><em>The Turkish text above is the binding version. Last updated: 13 December 2026.</em></p>
   <ul>
-    <li><strong>What we collect:</strong> Firebase Authentication data (email and a hashed password, or an anonymous guest uid); vehicle photos and text you submit for analysis; usage-credit balances and anti-abuse counters (by uid and/or IP) in Cloudflare KV; purchase records via RevenueCat and Google Play / Apple; advertising ID via Google AdMob for rewarded ads. Analysis history stays on your device.</li>
+    <li><strong>What we collect:</strong> Firebase Authentication data (email and a hashed password, or an anonymous guest uid); vehicle photos and text you submit for analysis; usage-credit balances and anti-abuse counters (by uid and/or IP) in Cloudflare KV; advertising ID via Google AdMob for rewarded videos and banner ads. There are currently no in-app purchases. Analysis history stays on your device.</li>
     <li><strong>AI processing:</strong> Photos and text are sent via our Cloudflare Worker to AI providers (Google Gemini API first, then Cloudflare Workers AI, optionally Anthropic as a fallback). We do not store them on our server. On Gemini’s free tier, Google may use submitted content to improve its products and humans may review it, so do not submit other people’s personal data (plates, faces, ID documents).</li>
     <li><strong>Transfers abroad:</strong> These providers operate outside Türkiye. The app shows what is sent and to whom and asks for your consent before analysis.</li>
-    <li><strong>Retention:</strong> Account and credit records until you delete your account; short-lived counters expire automatically; purchase records may be kept as required by tax/commercial law and store policies.</li>
+    <li><strong>Retention:</strong> Account and credit records until you delete your account; short-lived counters expire automatically.</li>
     <li><strong>Your rights (KVKK art. 11):</strong> access, correction, deletion, objection and more — email <a href="mailto:sedomem@gmail.com">sedomem@gmail.com</a>.</li>
     <li><strong>Delete your account:</strong> in the app (Settings → Profile → Delete Account), via <a href="delete-account.html">delete-account.html</a>, or by email.</li>
     <li><strong>Children:</strong> intended for users 18 and over; we do not knowingly collect data from children under 13.</li>
