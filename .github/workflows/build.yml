@@ -190,8 +190,8 @@ jobs:
           AAB=android/app/build/outputs/bundle/release/app-release.aab
           java -jar "$RUNNER_TEMP/bundletool.jar" build-apks --bundle="$AAB" --mode=universal \
             --output="$RUNNER_TEMP/test.apks" \
-            --ks="$RUNNER_TEMP/release.keystore" --ks-pass=env:KEYSTORE_PASSWORD \
-            --ks-key-alias="$KEY_ALIAS" --key-pass=env:KEYSTORE_PASSWORD
+            --ks="$RUNNER_TEMP/release.keystore" --ks-pass=pass:"$KEYSTORE_PASSWORD" \
+            --ks-key-alias="$KEY_ALIAS" --key-pass=pass:"$KEYSTORE_PASSWORD"
           mkdir -p dist
           unzip -p "$RUNNER_TEMP/test.apks" universal.apk > dist/otoskor-test.apk
           ls -l dist/otoskor-test.apk
