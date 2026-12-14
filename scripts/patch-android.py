@@ -34,7 +34,7 @@ PROFILES = {
 }
 errors = []
 
-MAIN_ACTIVITY = """package com.otoskor.ai;
+MAIN_ACTIVITY = """package com.otoskor.analiz;
 
 import android.graphics.Color;
 import android.os.Bundle;
@@ -313,7 +313,7 @@ def main():
         log("ok: ikon/splash kaynaklari kopyalandi")
 
     # ---- 6) Kenardan kenara (SDK 35+ zorunlu): icerigi sistem cubuklarina gore doldur ----
-    main_java = os.path.join(AND, "app", "src", "main", "java", "com", "otoskor", "ai", "MainActivity.java")
+    main_java = os.path.join(AND, "app", "src", "main", "java", "com", "otoskor", "analiz", "MainActivity.java")
     if os.path.isfile(main_java):
         write(main_java, MAIN_ACTIVITY)
         log("ok: MainActivity.java (WindowInsets dolgusu; env(safe-area-inset-*) bu durumda 0 olur, cift bosluk yok)")
