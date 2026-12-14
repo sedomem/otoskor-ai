@@ -133,6 +133,7 @@ def main():
     sub(wrapper, r"gradle-[0-9.]+-all\.zip", "gradle-%s-all.zip" % prof["gradle"], label="gradle %s" % prof["gradle"])
     sub(variables, r"compileSdkVersion\s*=\s*\d+", "compileSdkVersion = %s" % tsdk, label="compileSdk %s" % tsdk)
     sub(variables, r"targetSdkVersion\s*=\s*\d+", "targetSdkVersion = %s" % tsdk, label="targetSdk %s" % tsdk)
+    sub(variables, r"minSdkVersion\s*=\s*\d+", "minSdkVersion = 24", label="minSdk 24")
     sub(root_gradle, r"com\.android\.tools\.build:gradle:[0-9.]+", "com.android.tools.build:gradle:%s" % prof["agp"],
         label="AGP %s" % prof["agp"])
 
