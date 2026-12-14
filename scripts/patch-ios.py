@@ -29,7 +29,7 @@ ASSETS = os.path.join(ROOT, "mobile", "assets", "ios")
 XCASSETS = os.path.join(APP_DIR, "Assets.xcassets")
 
 TEST_ADMOB_IOS = "ca-app-pub-3940256099942544~1458002511"  # Google resmi test kimligi
-BUNDLE_ID = "com.otoskor.ai"
+BUNDLE_ID = "com.otoskor.analiz"
 errors = []
 
 # Google AdMob SKAdNetwork kimlikleri (developers.google.com/admob/ios/3p-skadnetworks, 2026-12-12 alindi).
