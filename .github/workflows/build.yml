@@ -52,6 +52,8 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: ''   # varsayilan 'tools' paketi artik yok; platform/build-tools asagida kuruluyor
 
       # Hatayi 10 dakikalik derlemeden SONRA degil, hemen goster. Sifre log'a yazilmaz.
       - name: Preflight (secrets and files)
