@@ -261,6 +261,11 @@ def main():
     except ET.ParseError as e:
         errors.append("AndroidManifest.xml gecersiz XML: %s" % e)
     log("ok: AndroidManifest.xml")
+    # GMA 25.x bu XML'i paketlemiyor; manifest'in referans verdigi kaynagi olustur (aksi halde AAPT hatasi)
+    adxml_dir = os.path.join(RES, "xml")
+    os.makedirs(adxml_dir, exist_ok=True)
+    write(os.path.join(adxml_dir, "gma_ad_services_config.xml"),
+          '<?xml version="1.0" encoding="utf-8"?>\n<ad-services-config xmlns:android="http://schemas.android.com/apk/res/android" />\n')
 
     # ---- 5) Ikonlar + splash ----
     if not os.path.isdir(ASSETS):
