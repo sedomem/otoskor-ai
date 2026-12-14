@@ -1,6 +1,6 @@
 node_modules/
 www/
 android/
-ios/
+/ios/
 .wrangler/
 qa/*.png
