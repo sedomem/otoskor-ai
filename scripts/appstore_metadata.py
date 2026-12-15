@@ -163,6 +163,9 @@ def submit():
         sys.exit("Build henuz islenmedi (processingState != VALID).")
     api("PATCH", f"/v1/appStoreVersions/{vid}/relationships/build", json=rel("builds", build["id"]))
     print("build", build["attributes"]["version"], "surume baglandi")
+    info = api("GET", f"/v1/apps/{app}/appInfos")["data"][0]["id"]
+    api("PATCH", f"/v1/appInfos/{info}/relationships/primaryCategory", json=rel("appCategories", "UTILITIES"))
+    print("kategori: UTILITIES")
     sub = api("POST", "/v1/reviewSubmissions", json={"data": {
         "type": "reviewSubmissions", "attributes": {"platform": "IOS"},
         "relationships": {"app": rel("apps", app)}}})["data"]
