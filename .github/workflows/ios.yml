@@ -139,7 +139,7 @@ jobs:
               open(p, "w").write(s)
           PY
           grep -n "GoogleUserMessagingPlatform" ios/App/Podfile
-          (cd ios/App && pod install)
+          (cd ios/App && pod update GoogleUserMessagingPlatform)
           if [ -z "$ADMOB_IOS_APP_ID" ]; then
             echo "::warning::ADMOB_IOS_APP_ID tanimli degil: Google TEST reklam kimligi kullaniliyor."
           fi
