@@ -29,6 +29,7 @@ ASSETS = os.path.join(ROOT, "mobile", "assets", "ios")
 XCASSETS = os.path.join(APP_DIR, "Assets.xcassets")
 
 TEST_ADMOB_IOS = "ca-app-pub-3940256099942544~1458002511"  # Google resmi test kimligi
+REAL_ADMOB_IOS = "ca-app-pub-1063962879847877~5899661417"  # OtoSkor AI iOS (AdMob)
 BUNDLE_ID = "com.otoskor.analiz"
 errors = []
 
@@ -149,6 +150,7 @@ def patch_pbx(build, marketing, family, manual, team, profile):
             return m.group(0)  # proje duzeyi ayar blogu; App hedefi degil
         hit["n"] += 1
         body = re.sub(r"CURRENT_PROJECT_VERSION = [^;]*;", "CURRENT_PROJECT_VERSION = %s;" % build, body)
+        body = re.sub(r"IPHONEOS_DEPLOYMENT_TARGET = [^;]*;", "IPHONEOS_DEPLOYMENT_TARGET = 15.0;", body)  # Apple: Nisan 2027 itibariyla iOS 15+
         body = re.sub(r"MARKETING_VERSION = [^;]*;", "MARKETING_VERSION = %s;" % marketing, body)
         body = re.sub(r"PRODUCT_BUNDLE_IDENTIFIER = [^;]*;", "PRODUCT_BUNDLE_IDENTIFIER = %s;" % BUNDLE_ID, body)
         if "TARGETED_DEVICE_FAMILY" in body:
@@ -190,8 +192,8 @@ def copy_assets():
 def main():
     build = os.environ.get("IOS_BUILD_NUMBER", "").strip()
     marketing = os.environ.get("IOS_MARKETING_VERSION", "").strip() or "1.0"
-    admob = os.environ.get("ADMOB_IOS_APP_ID", "").strip() or TEST_ADMOB_IOS
-    tracking = os.environ.get("IOS_ATT_TRACKING", "0").strip() == "1"
+    admob = os.environ.get("ADMOB_IOS_APP_ID", "").strip() or REAL_ADMOB_IOS
+    tracking = os.environ.get("IOS_ATT_TRACKING", "1").strip() == "1"  # App Privacy: reklam takibi beyan edildi
     family = os.environ.get("IOS_DEVICE_FAMILY", "").strip() or "1"
     manual = os.environ.get("IOS_SIGN_MANUAL", "").strip() == "1"
     team = os.environ.get("APPLE_TEAM_ID", "").strip()

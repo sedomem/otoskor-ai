@@ -26,6 +26,7 @@ ASSETS = os.path.join(ROOT, "mobile", "assets", "android-res")
 RES = os.path.join(AND, "app", "src", "main", "res")
 
 TEST_ADMOB_APP_ID = "ca-app-pub-3940256099942544~3347511713"  # Google resmi test kimligi
+REAL_ADMOB_APP_ID = "ca-app-pub-1063962879847877~6430540618"  # OtoSkor AI Android (AdMob)
 NAVY_HEX = "#101B22"
 # SDK -> arac zinciri. 35 = eskiden calisan (kanitli) zincir; 36 = Play zorunlulugu (derlenmedi, bkz. RELEASE_ANDROID.md)
 PROFILES = {
@@ -103,7 +104,7 @@ def sub(path, pattern, repl, required=True, flags=0, label=None):
 def main():
     vcode = os.environ.get("VERSION_CODE", "").strip()
     vname = os.environ.get("VERSION_NAME", "").strip()
-    admob = os.environ.get("ADMOB_APP_ID", "").strip() or TEST_ADMOB_APP_ID
+    admob = os.environ.get("ADMOB_APP_ID", "").strip() or REAL_ADMOB_APP_ID
     tsdk = os.environ.get("TARGET_SDK", "").strip() or "36"
     if tsdk not in PROFILES:
         sys.exit("TARGET_SDK gecersiz: %r (35 veya 36)" % tsdk)

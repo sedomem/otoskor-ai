@@ -136,13 +136,12 @@ jobs:
           if "GoogleUserMessagingPlatform" not in s:
               s, n = re.subn(r"(target 'App' do\n)", r"\1  pod 'GoogleUserMessagingPlatform', '~> 2.7'\n", s, count=1)
               assert n == 1, "Podfile: target 'App' bulunamadi"
-              open(p, "w").write(s)
+          s = re.sub(r"platform :ios, '[0-9.]+'", "platform :ios, '15.0'", s)  # Apple: iOS 15+
+          open(p, "w").write(s)
           PY
-          grep -n "GoogleUserMessagingPlatform" ios/App/Podfile
+          grep -n "GoogleUserMessagingPlatform\|platform :ios" ios/App/Podfile
           (cd ios/App && pod update GoogleUserMessagingPlatform)
-          if [ -z "$ADMOB_IOS_APP_ID" ]; then
-            echo "::warning::ADMOB_IOS_APP_ID tanimli degil: Google TEST reklam kimligi kullaniliyor."
-          fi
+          # ADMOB_IOS_APP_ID bos ise patch-ios.py gercek OtoSkor iOS kimligini kullanir
 
       # ---------- A) Imzali: arsivle, disa aktar, TestFlight'a yukle ----------
       - name: Archive (signed)

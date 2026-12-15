@@ -130,9 +130,7 @@ jobs:
           TARGET_SDK: ${{ vars.TARGET_SDK || '36' }}
         run: |
           python3 scripts/patch-android.py
-          if [ -z "$ADMOB_APP_ID" ]; then
-            echo "::warning::ADMOB_APP_ID tanimli degil: Google TEST reklam uygulama kimligi kullaniliyor (gelir getirmez)."
-          fi
+          # ADMOB_APP_ID bos ise patch-android.py gercek OtoSkor Android kimligini kullanir
 
       # AGP platform/build-tools'u kendisi de indirir; burada onceden kurup hatayi erkene cekiyoruz
       - name: Install SDK platform and build-tools
@@ -213,7 +211,7 @@ jobs:
           cp "$SRC" "$AAB"
           SHA=$(sha256sum "$AAB" | cut -d' ' -f1)
           SIZE=$(du -h "$AAB" | cut -f1)
-          if [ -z "$ADMOB_APP_ID" ]; then ADS="TEST (gercek kimlik tanimsiz)"; else ADS="GERCEK"; fi
+          if [ -z "$ADMOB_APP_ID" ]; then ADS="GERCEK (varsayilan OtoSkor kimligi)"; else ADS="GERCEK (repo degiskeni)"; fi
           {
             echo "versionCode : $VERSION_CODE"
             echo "versionName : $VERSION_NAME"
