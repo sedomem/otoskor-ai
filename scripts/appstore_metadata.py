@@ -161,10 +161,6 @@ def submit():
     build = next((b for b in builds if b["attributes"].get("processingState") == "VALID"), None)
     if build is None:
         sys.exit("Build henuz islenmedi (processingState != VALID).")
-    api("PATCH", f"/v1/builds/{build['id']}", json={"data": {
-        "type": "builds", "id": build["id"], "attributes": {"usesNonExemptEncryption": False}}})
-    api("PATCH", f"/v1/appStoreVersions/{vid}", json={"data": {
-        "type": "appStoreVersions", "id": vid, "attributes": {"versionString": "1.0"}}})
     api("PATCH", f"/v1/appStoreVersions/{vid}/relationships/build", json={"data": rel("builds", build["id"])})
     print("build", build["attributes"]["version"], "surume baglandi")
     sub = api("POST", "/v1/reviewSubmissions", json={"data": {
