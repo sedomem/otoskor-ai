@@ -21,6 +21,8 @@ ISSUER = os.environ["ASC_ISSUER_ID"]
 RAW = os.environ["ASC_KEY_P8_BASE64"].strip()
 PEM = RAW.encode() if "BEGIN" in RAW else base64.b64decode("".join(RAW.split()))
 SITE = "https://sedomem.github.io/otoskor-ai/"
+DEV_SITE = "https://otoskor.sedomem.workers.dev"  # app-ads.txt burada (Cloudflare worker)
+PRIVACY = SITE + "privacy.html"
 
 NAME = "OtoSkor AI: Araç Analizi"
 SUBTITLE = "İkinci el araç analizi"
@@ -89,7 +91,7 @@ def main():
 
     # ---- Surum metni (tr) ----
     vattrs = {"description": DESCRIPTION, "keywords": KEYWORDS[:100], "promotionalText": PROMO,
-              "supportUrl": SITE, "marketingUrl": SITE, "whatsNew": None}
+              "supportUrl": SITE, "marketingUrl": DEV_SITE, "whatsNew": None}
     vattrs = {k: v for k, v in vattrs.items() if v is not None}
     locs = api("GET", f"/v1/appStoreVersions/{vid}/appStoreVersionLocalizations")["data"]
     loc = next((x for x in locs if x["attributes"]["locale"].lower().startswith("tr")), None)
@@ -105,7 +107,7 @@ def main():
 
     # ---- Uygulama bilgisi (ad, alt baslik, gizlilik url) ----
     info = api("GET", f"/v1/apps/{app}/appInfos")["data"][0]["id"]
-    iattrs = {"name": NAME, "subtitle": SUBTITLE, "privacyPolicyUrl": SITE}
+    iattrs = {"name": NAME, "subtitle": SUBTITLE, "privacyPolicyUrl": PRIVACY}
     ils = api("GET", f"/v1/appInfos/{info}/appInfoLocalizations")["data"]
     il = next((x for x in ils if x["attributes"]["locale"].lower().startswith("tr")), None)
     if il is None:
