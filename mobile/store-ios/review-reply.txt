@@ -1,0 +1,15 @@
+Hello App Review team, thank you. Here is the requested information.
+
+1) Screen recording: attached (recorded on a physical iPhone running the latest iOS, starting from app launch). It shows: guest start, account registration, login, a vehicle analysis, photo scan, damage check, comparison, history, and account deletion (Settings > Delete Account).
+
+2) Purpose and audience: OtoSkor AI helps people in Turkey who are about to buy a used car. The user enters brand, model, year and mileage (or uploads a listing photo) and gets an AI-based pre-purchase estimate: a "should I buy?" score, sub-scores (reliability, fuel economy, price, age/price, popularity), an estimated price range, known chronic issues, negotiation tips and an inspection checklist. It can also compare two cars and check photos for visible damage. Every result is clearly labeled as an AI estimate that does not replace a professional inspection.
+
+3) How to access: No login is required. On first launch, accept the AI data consent and tap "Misafir olarak devam et" (Continue as guest). Analiz tab: enter e.g. Toyota / Corolla / 2019 / 85000 and tap Analyze. Fotoğraf tab: upload any car photo for car recognition or damage check. Kıyas tab: compare two cars. Geçmiş: past results stored on device. Ayarlar: account, privacy texts, account deletion. A guest can optionally upgrade to an email account (Settings > E-posta ile Hesabı Yükselt); accounts can be deleted in the app at Settings > Hesabı Sil. The UI is Turkish; an EN toggle is at the top right. No demo account or sample files are needed.
+
+4) External services: Google Firebase Authentication (guest and email accounts), Cloudflare Workers (our backend: API proxy and usage credits) and Cloudflare Workers AI, Google Gemini (AI analysis and image analysis), Anthropic Claude (optional AI fallback), Google AdMob (rewarded and banner ads, with the ATT prompt and Google UMP consent). Users are asked for consent before any data is sent to AI services.
+
+5) Regional differences: The app is distributed in Türkiye only. Its content (Turkish car market, TL prices) is the same for all users; there are no regional feature differences.
+
+6) Regulated industry: The app is not in a regulated industry. It gives general informational estimates only, not financial, legal or official appraisal services, and it uses no protected third-party material.
+
+7) In-App Purchase: None in this version. All analyses are free; a basic analysis is unlocked by watching an optional rewarded ad. No digital content is sold.
