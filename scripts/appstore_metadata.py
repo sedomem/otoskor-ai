@@ -148,5 +148,36 @@ def main():
     print("TAMAM: metin + ekran goruntuleri yuklendi")
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and len(sys.argv) == 1:
     main()
+
+
+def submit():
+    """Build 10'u surume bagla ve App Review'a gonder."""
+    app = api("GET", f"/v1/apps?filter[bundleId]={BUNDLE}")["data"][0]["id"]
+    vers = api("GET", f"/v1/apps/{app}/appStoreVersions?filter[platform]=IOS&limit=20")["data"]
+    vid = next(v["id"] for v in vers if v["attributes"]["appStoreState"] == "PREPARE_FOR_SUBMISSION")
+    builds = api("GET", f"/v1/builds?filter[app]={app}&sort=-uploadedDate&limit=10")["data"]
+    build = next((b for b in builds if b["attributes"].get("processingState") == "VALID"), None)
+    if build is None:
+        sys.exit("Build henuz islenmedi (processingState != VALID).")
+    api("PATCH", f"/v1/builds/{build['id']}", json={"data": {
+        "type": "builds", "id": build["id"], "attributes": {"usesNonExemptEncryption": False}}})
+    api("PATCH", f"/v1/appStoreVersions/{vid}", json={"data": {
+        "type": "appStoreVersions", "id": vid, "attributes": {"versionString": "1.0"}}})
+    api("PATCH", f"/v1/appStoreVersions/{vid}/relationships/build", json={"data": rel("builds", build["id"])})
+    print("build", build["attributes"]["version"], "surume baglandi")
+    sub = api("POST", "/v1/reviewSubmissions", json={"data": {
+        "type": "reviewSubmissions", "attributes": {"platform": "IOS"},
+        "relationships": {"app": rel("apps", app)}}})["data"]
+    api("POST", "/v1/reviewSubmissionItems", json={"data": {
+        "type": "reviewSubmissionItems",
+        "relationships": {"reviewSubmission": rel("reviewSubmissions", sub["id"]),
+                          "appStoreVersion": rel("appStoreVersions", vid)}}})
+    api("PATCH", f"/v1/reviewSubmissions/{sub['id']}", json={"data": {
+        "type": "reviewSubmissions", "id": sub["id"], "attributes": {"submitted": True}}})
+    print("TAMAM: App Review'a gonderildi")
+
+
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "submit":
+    submit()
