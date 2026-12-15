@@ -54,13 +54,17 @@ def token():
 
 
 def api(method, path, **kw):
-    headers = {"Authorization": "Bearer " + token()}
-    if "json" in kw:
-        headers["Content-Type"] = "application/json"
-    r = sess.request(method, API + path, headers=headers, timeout=120, **kw)
-    if r.status_code >= 300:
-        sys.exit(f"{method} {path} -> {r.status_code}: {r.text[:800]}")
-    return r.json() if r.text else {}
+    for attempt in range(4):
+        headers = {"Authorization": "Bearer " + token()}
+        if "json" in kw:
+            headers["Content-Type"] = "application/json"
+        r = sess.request(method, API + path, headers=headers, timeout=120, **kw)
+        if r.status_code < 300:
+            return r.json() if r.text else {}
+        if r.status_code < 500 or attempt == 3:
+            sys.exit(f"{method} {path} -> {r.status_code}: {r.text[:800]}")
+        print(f"retry {attempt + 1}: {method} {path} -> {r.status_code}")
+        time.sleep(8)
 
 
 def rel(kind, rid):
