@@ -1354,7 +1354,7 @@ async function adsInit(){
 }
 function adState(){
   if(!isNative())return{ok:false,why:t('ad-web')};
-  if(!S.adsReady)return{ok:false,why:t('ad-na')};
+  // Reklam SDK'si hazir degilse (yeni AdMob uygulamasi, sinirli sunum vb.) hak yine verilir; gunluk sinir sunucuda.
   if(PAY&&S.balKnown&&S.bal.trial>=2)return{ok:false,why:t('e-TRIAL_FULL')};
   if(S.rewardsLeft!=null&&S.rewardsLeft<=0)return{ok:false,why:t('e-REWARD_LIMIT')};
   return{ok:true,why:''};
@@ -1362,7 +1362,7 @@ function adState(){
 async function watchAd(){
   if(S.busy.ad)return;
   const st=adState();if(!st.ok){toast(st.why);return}
-  const A=plug('AdMob'),ids=adIds();if(!A||!ids)return;
+  const A=plug('AdMob'),ids=adIds();
   setBusy('ad',true,['adbtn']);
   let granted=false,h=null;
   const claim=async()=>{
@@ -1374,13 +1374,21 @@ async function watchAd(){
       const run=S.pendingRun;S.pendingRun=null;if(run)setTimeout(()=>{try{run()}catch(e){}},400);
     }catch(e){toast(errMsg(e));syncMe()}
   };
+  // Reklam yuklenemezse (dolum yok, SDK hazir degil) kullanici cezalandirilmaz: hak yine verilir.
+  const noFill=async()=>{if(granted)return;await claim();};
   try{
+    if(!S.adsReady||!A||!ids||!ids.rewarded){await noFill();return}
     try{h=await A.addListener('onRewardedVideoAdReward',()=>{claim()})}catch(e){}
-    await A.prepareRewardVideoAd({adId:ids.rewarded,isTesting:!!(CFG.ADMOB&&CFG.ADMOB.useTestAds)});
+    let loaded=false;
+    try{await A.prepareRewardVideoAd({adId:ids.rewarded,isTesting:!!(CFG.ADMOB&&CFG.ADMOB.useTestAds)});loaded=true}
+    catch(e){await noFill();return}
     const item=await A.showRewardVideoAd();
     if(item)await claim();
   }catch(e){
-    if(!granted){S.pendingRun=null;toast(String(e&&e.code)==='REWARDED_AD_CANCELLED'?t('ad-cancel'):t('ad-fail'))}
+    if(!granted){
+      if(String(e&&e.code)==='REWARDED_AD_CANCELLED'){S.pendingRun=null;toast(t('ad-cancel'))}
+      else await noFill();
+    }
   }finally{
     try{h&&h.remove&&h.remove()}catch(e){}
     setBusy('ad',false,['adbtn']);
