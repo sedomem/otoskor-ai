@@ -1354,7 +1354,6 @@ async function adsInit(){
 }
 function adState(){
   if(!isNative())return{ok:false,why:t('ad-web')};
-  // Reklam SDK'si hazir degilse (yeni AdMob uygulamasi, sinirli sunum vb.) hak yine verilir; gunluk sinir sunucuda.
   if(PAY&&S.balKnown&&S.bal.trial>=2)return{ok:false,why:t('e-TRIAL_FULL')};
   if(S.rewardsLeft!=null&&S.rewardsLeft<=0)return{ok:false,why:t('e-REWARD_LIMIT')};
   return{ok:true,why:''};
@@ -1374,9 +1373,10 @@ async function watchAd(){
       const run=S.pendingRun;S.pendingRun=null;if(run)setTimeout(()=>{try{run()}catch(e){}},400);
     }catch(e){toast(errMsg(e));syncMe()}
   };
-  // Reklam yuklenemezse (dolum yok, SDK hazir degil) kullanici cezalandirilmaz: hak yine verilir.
-  const noFill=async()=>{if(granted)return;await claim();};
+  // Odul yalnizca reklam izlenip odul olayi gelince verilir; yuklenemezse hak verilmez.
+  const noFill=async()=>{if(granted)return;S.pendingRun=null;toast(t('ad-fail'))};
   try{
+    if(!S.adsReady)await adsInit();
     if(!S.adsReady||!A||!ids||!ids.rewarded){await noFill();return}
     try{h=await A.addListener('onRewardedVideoAdReward',()=>{claim()})}catch(e){}
     let loaded=false;
