@@ -1,5 +1,5 @@
-const CACHE='otoskor-v4';
-const ASSETS=['./','./index.html','./manifest.json'];
+const CACHE='otoskor-v5';
+const ASSETS=['./','./index.html','./otoskor-engine.js','./otoskor-katalog.js','./manifest.json'];
 
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(ASSETS.map(a=>c.add(a).catch(()=>null)))));
