@@ -3,9 +3,9 @@
 (function (root) {
   var K = [
     {
-      id: 'psa-eb2-kayis-turbo', tur: 'sorun', baslik: 'Triger kayışının erken yıpranması ve aşırı yağ tüketimi',
-      aciklama: 'Üretici, Şubat 2018 – Şubat 2023 üretimi 1.2 PureTech turbo (Euro 6.2 ve sonrası) motorlarda yağ basıncı / kayış sorunu için Avrupa’da kapsamı uzattı. Türkiye’de geçerliliği ayrıca yetkili servise sorulmalı.',
-      siddet: 'high', kapsam: { marka: ['Peugeot', 'Citroen', 'DS', 'Opel'], motor: ['1.2 puretech', 'puretech'], yil_min: 2018, yil_max: 2023 },
+      id: 'psa-eb-kayis', tur: 'sorun', baslik: 'Triger kayışının erken yıpranması ve yağ basıncı sorunu',
+      aciklama: 'Üretici, 1.0/1.2 PureTech motorlarda kayış kaynaklı yağ basıncı sorunu için desteği 10 yıl / 180.000 km’ye uzattı (atmosferik: Haziran 2012 – Haziran 2022, turbo: Nisan 2014 – Haziran 2022 üretimi). Bazı turbo motorlarda aşırı yağ tüketimi de belirtiliyor. Belgede Türkiye geçmiyor; yetkili servise sorulmalı.',
+      siddet: 'high', kapsam: { marka: ['Peugeot', 'Citroen', 'DS', 'Opel'], motor: ['1.2 puretech', '1.0 puretech'], yil_min: 2012, yil_max: 2022 },
       kaynak_turu: 'uretici', kaynak_adi: 'Citroën UK – PureTech bildirimi (2025)', kaynak_url: 'https://www.citroen.co.uk/content/dam/citroen/uk/b2c/maintain/Puretech-Message-V-2-2025.pdf',
       guncelleme: '2026-12-22', durum: 'dogrulandi'
     },
