@@ -74,3 +74,12 @@ test('katalog donanım adındaki şanzımana da bakar', () => {
   const k = [{ id: 'x', tur: 'sorun', baslik: 'b', siddet: 'low', kapsam: { marka: ['Volkswagen'], sanziman: ['dsg 7'] }, kaynak_turu: 'yayin', kaynak_adi: 'a', kaynak_url: 'https://a.b', guncelleme: '2026-01-01', durum: 'kaynakli' }];
   A.equal(E.evaluate({ car: { brand: 'Volkswagen', model: 'Golf', engine: '1.4 TSI', trim: 'DSG 7', year: 2010 }, catalog: k, now: NOW }).sorunlar.length, 1);
 });
+test('hüküm puanla uyumlu: 7,5 ve üstü risksizse iyi, arası incele, risk varsa iyi denmez', () => {
+  const iyi = ev({ price: 900000, km: 60000, damage: 'yok' }); A.ok(iyi.puan >= 7.5); A.equal(iyi.tavsiye, 'uygun');
+  const orta = ev({ price: 1100000, km: 120000, damage: 'yok' }); A.ok(orta.puan >= 5 && orta.puan < 7.5, String(orta.puan)); A.equal(orta.tavsiye, 'incele');
+  for (const p of [{ kaput: 2 }, { tavan: 1 }, { tavan: 2 }]) A.notEqual(ev({ price: 850000, km: 50000, parts: p }).tavsiye, 'uygun');
+  for (let f = 800000; f < 1500000; f += 7000) { const r = ev({ price: f, damage: 'yok' }); if (r.tavsiye === 'uygun') A.ok(r.puan >= 7.5); if (r.puan >= 7.5) A.equal(r.tavsiye, 'uygun'); }
+});
+test('fiyatsız ağır hasarlı araç yetersiz değil, önerilmez', () => {
+  const r = E.evaluate({ car: { brand: 'Fiat', model: 'Egea', year: 2019, damage: 'agir' }, now: NOW }); A.equal(r.puan, null); A.equal(r.tavsiye, 'uzak-dur');
+});

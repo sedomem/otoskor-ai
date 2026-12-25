@@ -19,6 +19,8 @@ window.OTO_CONFIG = {
            ios:{ appId:'ca-app-pub-1063962879847877~5899661417', rewarded:'ca-app-pub-1063962879847877/5708089725', banner:'ca-app-pub-1063962879847877/8175993475' }, useTestAds:false },
   STORE_URLS: { android:'market://details?id=com.otoskor.analiz', androidWeb:'https://play.google.com/store/apps/details?id=com.otoskor.analiz', ios:'https://apps.apple.com/tr/app/id6847257566' },
   SUPPORT_EMAIL: '', // sunucudan (/v1/health) gelir
+  PLAY_LIVE: false, // Play'de herkese açılınca true: paylaşım ve mağaza bağlantıları Play'e döner
+  SITE_URL: 'https://sedomem.github.io/otoskor-ai/',
   PRIVACY_URL:'https://sedomem.github.io/otoskor-ai/privacy.html', TERMS_URL:'https://sedomem.github.io/otoskor-ai/terms.html', DELETE_URL:'https://sedomem.github.io/otoskor-ai/delete-account.html',
   PAYMENTS: false, // ödeme ve paket yok; ücretsiz haktan sonra her analiz ödüllü reklamla açılır
   FEATURES: { ENGINE_V2:true } // puanı otoskor-engine.js hesaplar, yapay zekâ puan vermez
@@ -209,7 +211,7 @@ details>summary svg{transition:transform .2s;color:var(--mu)}details[open]>summa
     <div class="top" style="margin:0"><div class="logo">OtoSkor</div><button class="chipb" id="chipb" onclick="openCredits()"><span class="chip" id="chip"></span></button></div>
     <h1 style="font-size:clamp(32px,10vw,38px)" data-i="h-h"></h1>
     <div id="resume"></div>
-    <button class="big" onclick="takePhoto()"><svg aria-hidden="true" width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3.5L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.200"/></svg><span><b data-i="h-cam"></b><span data-i="h-cam2"></span></span></button>
+    <button class="big" onclick="takePhoto()"><svg aria-hidden="true" width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3.5L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.200"/></svg><span><b data-i="h-cam"></b><span data-i="h-cam2"></span></span></button><button class="lnk c gal" style="margin:-8px 0" onclick="takePhoto(true)" data-i="h-gal" hidden></button>
     <div class="stk">
       <button class="way" onclick="newCar('sec')"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span><b data-i="h-sec"></b><small data-i="h-sec2"></small></span></button>
       <button class="way" onclick="newCar('ilan')"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5H6v15h12V5h-2"/><rect x="8.500" y="3.500" width="7" height="3.500" rx="1"/><path d="M9 12h6M9 15.500h4"/></svg><span><b data-i="h-ilan"></b><small data-i="h-ilan2"></small></span></button>
@@ -241,7 +243,7 @@ details>summary svg{transition:transform .2s;color:var(--mu)}details[open]>summa
 
   <main class="scr" id="scr-photo"><div class="body stk" style="gap:18px"><h1 style="margin-top:14px" data-i="ph-h"></h1>
     <div id="ph-idle" class="stk" style="gap:18px">
-      <button class="big" onclick="takePhoto()"><svg aria-hidden="true" width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3.5L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.200"/></svg><span><b data-i="ph-scan"></b><span data-i="ph-scan2"></span></span></button>
+      <button class="big" onclick="takePhoto()"><svg aria-hidden="true" width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3.5L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.200"/></svg><span><b data-i="ph-scan"></b><span data-i="ph-scan2"></span></span></button><button class="lnk c gal" style="margin:-8px 0" onclick="takePhoto(true)" data-i="h-gal" hidden></button>
       <div class="stk"><h2 data-i="dam-h"></h2><p class="p" data-i="dam-sub"></p><div class="ptg" id="dptg"></div>
       <button class="lnk" onclick="openM('m-guide')" data-i="guide-btn"></button>
       <div class="err" id="derr" role="alert"></div><button class="bo" id="dbtn" onclick="doDam()"></button></div></div>
@@ -261,7 +263,7 @@ details>summary svg{transition:transform .2s;color:var(--mu)}details[open]>summa
     <button class="bp" id="s-up-btn" style="margin-top:14px" onclick="openUpgrade('up')"></button>
     <div class="sgrp stk"><h2 data-i="s-look"></h2><div class="seg" id="s-theme"><button data-th="auto" onclick="setTheme('auto')" data-i="th-auto"></button><button data-th="light" onclick="setTheme('light')" data-i="th-light"></button><button data-th="dark" onclick="setTheme('dark')" data-i="th-dark"></button></div>
       <div class="seg"><button data-lang="tr" onclick="setLang('tr')">Türkçe</button><button data-lang="en" onclick="setLang('en')">English</button></div></div>
-    <div class="sgrp"><h2 data-i="s-acc"></h2><button class="sit" onclick="openCredits()"><span data-i="s-credits"></span><b id="s-pst"></b></button><button class="sit" onclick="openName()"><span data-i="s-nm"></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><button class="sit" onclick="openM('m-pwd')" id="s-pwd-btn"><span data-i="pwd-t"></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><button class="sit" onclick="downloadData()"><span data-i="s-dl"></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><button class="sit" onclick="logout()"><span data-i="s-out"></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><button class="sit bad" onclick="openDelete()"><span data-i="s-del"></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    <div class="sgrp"><h2 data-i="s-acc"></h2><button class="sit" onclick="openCredits()"><span data-i="s-credits"></span><b id="s-pst"></b></button><button class="sit" onclick="openName()"><span data-i="s-nm"></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><button class="sit" onclick="openM('m-pwd')" id="s-pwd-btn"><span data-i="pwd-t"></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><button class="sit" onclick="downloadData()"><span id="s-dlt"></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><button class="sit" onclick="logout()"><span data-i="s-out"></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><button class="sit bad" onclick="openDelete()"><span data-i="s-del"></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
     <div class="sgrp"><h2 data-i="s-legal"></h2><button class="sit" onclick="toggleAiConsent()"><span data-i="s-ai"></span><b id="s-ai-st"></b></button><button class="sit" onclick="openExt(CFG.PRIVACY_URL)"><span data-i="cons-priv"></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><button class="sit" onclick="openExt(CFG.TERMS_URL)"><span data-i="cons-terms"></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><button class="sit" onclick="openLegal('riza')"><span data-i="s-riza"></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><button class="sit" onclick="openLegal('kvkk')"><span data-i="s-kvkk"></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><button class="sit" onclick="openExt(CFG.DELETE_URL)"><span data-i="s-delpage"></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
     <div class="sgrp"><h2 data-i="s-help"></h2><button class="sit" onclick="openFAQ()"><span data-i="faq-t"></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><button class="sit" onclick="mailSupport()"><span data-i="s-mail"></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><button class="sit" onclick="openReport(true)"><span data-i="s-adrep"></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><button class="sit" onclick="openInvite()"><span data-i="inv-t"></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><button class="sit" onclick="rateApp()"><span data-i="s-rate"></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><button class="sit" onclick="openAbout()"><span data-i="s-about"></span><b id="s-ver"></b></button></div>
   </div></main>
@@ -281,6 +283,10 @@ details>summary svg{transition:transform .2s;color:var(--mu)}details[open]>summa
   <div class="mt" id="confirm-t"></div>
 <div class="ms" id="cf-msg"></div><button class="bp" id="cf-ok"></button><button class="bo" onclick="closeM('m-confirm')" data-i="cancel"></button>
 </div></div>
+<div class="mbg" id="m-need" role="dialog" aria-modal="true" aria-labelledby="need-t"><div class="modal"><button class="ib mcl" onclick="closeM('m-need')" data-al="close"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="mt" id="need-t" data-i="nd-t"></div>
+<div class="ms" id="nd-m"></div><button class="bp" onclick="needFill()" data-i="nd-go"></button><button class="bo" onclick="needSkip()" data-i="nd-skip"></button>
+</div></div>
 <div class="mbg" id="m-gate" role="dialog" aria-modal="true" aria-labelledby="gate-t"><div class="modal"><button class="ib mcl" onclick="closeM('m-gate')" data-al="close"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="mt" id="gate-t" data-i="gt-t"></div>
 <div class="ms" id="gt-m"></div><button class="bp" id="gt-ad" onclick="gateAd()"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.500v13l10.500-6.500z"/></svg><span data-i="gt-ad"></span></button><button class="bo" id="gt-login" onclick="gateLogin()"></button><button class="bo" id="gt-store" onclick="openStore()" data-i="gt-store"></button><button class="lnk c" onclick="closeM('m-gate')" data-i="later"></button>
@@ -291,7 +297,7 @@ details>summary svg{transition:transform .2s;color:var(--mu)}details[open]>summa
 </div></div>
 <div class="mbg" id="m-fail" role="dialog" aria-modal="true" aria-labelledby="fail-t"><div class="modal"><button class="ib mcl" onclick="closeM('m-fail')" data-al="close"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="mt" id="fail-t" data-i="fl-t"></div>
-<div class="ms" id="fl-m" role="alert"></div><button class="bp" id="fl-go" onclick="failRetry()" data-i="retry"></button><button class="bo" onclick="closeM('m-fail')" data-i="cancel"></button>
+<div class="ms" id="fl-m" role="alert"></div><button class="bp" id="fl-go" onclick="failRetry()" data-i="retry"></button><button class="bo" id="fl-ad" onclick="failAd()" data-i="fl-ad" hidden></button><button class="bo" onclick="closeM('m-fail')" data-i="cancel"></button>
 </div></div>
 <div class="mbg" id="m-pick" role="dialog" aria-modal="true" aria-labelledby="pick-t"><div class="modal"><button class="ib mcl" onclick="closeM('m-pick')" data-al="close"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="mt" id="pick-t" data-i="pk-t"></div>
@@ -341,10 +347,6 @@ details>summary svg{transition:transform .2s;color:var(--mu)}details[open]>summa
   <div class="mt" id="about-t"></div>
 <div class="ms" id="about-body"></div>
 </div></div>
-<div class="mbg" id="m-rate" role="dialog" aria-modal="true" aria-labelledby="rate-t"><div class="modal"><button class="ib mcl" onclick="closeM('m-rate')" data-al="close"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <div class="mt" id="rate-t" data-i="rate-t"></div>
-<div class="ms" data-i="rate-m"></div><button class="bp" onclick="closeM('m-rate');rateApp()" data-i="rate-yes"></button><button class="bo" onclick="closeM('m-rate')" data-i="later"></button>
-</div></div>
 
 <script>
 /* ============ Metinler: anahtar: [TR, EN] ============ */
@@ -357,7 +359,7 @@ const TXT={
  'cons-pre':['','I have read and accept the '],'cons-priv':['Gizlilik Politikası','Privacy Policy'],'cons-terms':['Kullanım Şartları','Terms of Use'],'cons-and':['ve','and'],'cons-riza':['Açık Rıza','Consent'],'cons-post':['metinlerini okudum, kabul ediyorum.','text.'],
  'cr-free':['1 ücretsiz analiz','1 free analysis'],'cr-num':['{n} analiz hakkı','{n} credits'],'cr-one':['1 analiz hakkı','1 credit'],'cr-ad':['Reklamla analiz','Analysis with an ad'],'cr-zero':['Hakkın bitti','No credits left'],'s-credits':['Analiz hakkın','Your credits'],
  'cr-m':['Misafirken 1, hesap açınca toplam 2 analiz ücretsiz. Sonra her analizden önce kısa bir reklam izlersin, analiz kendiliğinden başlar. Kıyas ve hasar analizi de 1 hak kullanır. Ücret yok.','Guests get 1 free analysis, accounts get 2 in total. After that you watch a short ad before each analysis and it starts by itself. Comparisons and damage checks also use 1 credit. No payment.'],
- 'h-h':['Hangi araca bakıyorsun?','Which car are you looking at?'],'h-cam':['Fotoğrafını çek','Take a photo'],'h-cam2':['Aracın başındaysan en hızlısı','Fastest when you are at the car'],'h-sec':['Aracı seç','Pick the car'],'h-sec2':['Marka, seri, model, yıl, motor','Make, series, model, year, engine'],'h-ilan':['İlan metnini yapıştır','Paste the listing text'],'h-ilan2':['Bilgileri biz ayıralım','We sort out the details'],
+ 'h-h':['Hangi araca bakıyorsun?','Which car are you looking at?'],'h-cam':['Fotoğrafını çek','Take a photo'],'h-cam2':['Aracın başındaysan en hızlısı','Fastest when you are at the car'],'h-gal':['Galeriden seç','Choose from gallery'],'h-sec':['Aracı seç','Pick the car'],'h-sec2':['Marka, seri, model, yıl, motor','Make, series, model, year, engine'],'h-ilan':['İlan metnini yapıştır','Paste the listing text'],'h-ilan2':['Bilgileri biz ayıralım','We sort out the details'],
  'rs-h':['Yarım kalan analiz','Unfinished analysis'],'rs-go':['Devam et','Continue'],
  'nav-home':['Analiz','Analyze'],'nav-photo':['Fotoğraf','Photo'],'nav-cmp':['Kıyas','Compare'],'nav-hist':['Garaj','Garage'],'nav-sett':['Ayarlar','Settings'],
  'tn-load':['Araç tanınıyor','Identifying the car'],'tn-h':['Bu araç mı?','Is this the car?'],'tn-yes':['Evet','Yes'],'tn-no':['Hayır, kendim seçeyim','No, I will pick it'],'tn-cant':['Fotoğraftan anlaşılmaz','A photo cannot tell'],'tn-cant2':['Motor, vites, tam yıl ve kilometre. Bunları bir sonraki adımda sen seçeceksin.','Engine, gearbox, exact year and mileage. You pick these in the next step.'],'tn-go':['Motor ve vitesi seç','Pick engine and gearbox'],'tn-none':['Aracı tanıyamadık','We could not identify the car'],'tn-none2':['Aracın önü ya da arkası net görünsün. İstersen kendin seç.','Make sure the front or rear is clearly visible, or pick the car yourself.'],'tn-again':['Yeniden çek','Take another photo'],'tn-low':['Emin değiliz, kontrol et','We are not sure, please check'],
@@ -374,12 +376,13 @@ const TXT={
  'nt-free':['Bu analiz ücretsiz.','This analysis is free.'],'nt-left':['1 hak kullanır, {n} hakkın var.','Uses 1 credit, you have {n}.'],'nt-ad':['Kısa bir reklamdan sonra kendiliğinden başlar.','Starts by itself after a short ad.'],
  'w-an':['Araç inceleniyor','Checking the car'],'w-cmp':['Araçlar karşılaştırılıyor','Comparing the cars'],'w-dam':['Hasar inceleniyor','Checking the damage'],'w-ai':['Güncel ilanlar ve bilinen sorunlar taranıyor. Bir dakika sürebilir.','Scanning current listings and known issues. This can take a minute.'],'w-ad':['Reklam yükleniyor','Loading the ad'],'w-ad2':['Sonuna kadar izlersen analiz kendiliğinden başlar.','Watch to the end and the analysis starts by itself.'],'w-claim':['Reklam onaylanıyor','Confirming the ad'],'w-claim2':['Birkaç saniye sürer, uygulamayı kapatma.','This takes a few seconds, keep the app open.'],
  'gt-t':['Ücretsiz hakkın bitti','You have used your free credit'],'gt-m':['Devam etmek için birini seç. Ödeme yok.','Choose how to continue. No payment.'],'gt-m-web':['Reklam izleyerek analiz yalnızca telefon uygulamasında çalışır.','Watching an ad for an analysis works only in the phone app.'],'gt-ad':['Reklam izle ve devam et','Watch an ad and continue'],'gt-ad-an':['Reklam izle ve analiz et','Watch ad and analyze'],'gt-login':['Giriş yap, 1 ücretsiz analiz daha','Sign in, get 1 more free analysis'],'gt-login0':['Giriş yap','Sign in'],'gt-store':['Telefon uygulamasını aç','Get the phone app'],
- 'ad-fail':['Reklam şu an yüklenemedi, hak eklenmedi. Biraz sonra tekrar dene.','The ad could not load, no credit was added. Try again shortly.'],'ad-cancel':['Reklam sonuna kadar izlenmedi, hak eklenmedi.','The ad was not watched to the end, no credit was added.'],'ad-late':['Reklam onayı gecikti. İzlediğin reklam kaybolmadı, tekrar denediğinde yeniden reklam izlemezsin.','Confirmation is delayed. Your watched ad is kept; you will not have to watch another when you retry.'],'ad-ready':['Hakkın hazır. Fotoğrafları yeniden ekleyip devam et.','Your credit is ready. Add the photos again to continue.'],
- 'fl-t':['Olmadı','That did not work'],'fl-bg':['Uygulama arka plandayken bağlantı koptu. Bilgilerin duruyor.','The connection dropped while the app was in the background. Your details are kept.'],
+ 'ad-fail':['Reklam şu an yüklenemedi, hak eklenmedi. Biraz sonra tekrar dene.','The ad could not load, no credit was added. Try again shortly.'],'ad-cancel':['Reklam sonuna kadar izlenmedi, hak eklenmedi.','The ad was not watched to the end, no credit was added.'],'ad-late':['Reklam onayı gecikti. İzlediğin reklam kaybolmadı, tekrar denediğinde önce o sorulur. İstersen yeni reklam da izleyebilirsin.','Confirmation is delayed. Your watched ad is kept; retrying checks it first. You can also watch a new ad.'],'ad-ready':['Hakkın hazır. Fotoğrafları yeniden ekleyip devam et.','Your credit is ready. Add the photos again to continue.'],
+ 'nd-t':['Puan için istenen fiyat ve kilometre gerekli','A score needs the asking price and mileage'],'nd-m':['Eksik: {x}. Puansız devam edersen piyasa tahmini ve bilinen sorunlar gelir, puan verilmez.','Missing: {x}. Without it you still get the market estimate and known issues, but no score.'],'nd-go':['Eksik bilgiyi gir','Add the missing details'],'nd-skip':['Puansız devam et','Continue without a score'],
+ 'fl-ad':['Yeni reklam izle','Watch a new ad'],'fl-t':['Olmadı','That did not work'],
  'ac-t':['Verilerin yapay zekâ hizmetlerine gönderilecek','Your data will be sent to AI services'],'ac-m':['Analiz için girdiğin araç bilgileri ve fotoğraflar Google (Gemini) ve Cloudflare yapay zekâ hizmetlerine, yedek olarak yapılandırıldıysa Anthropic’e gönderilir. Google, ücretsiz hizmette gönderilen içeriği ürünlerini geliştirmek için de kullanabilir ve inceleyebilir. Plaka, yüz, belge ya da başka kişisel bilgi gönderme. Onayını istediğin zaman Ayarlar’dan geri alabilirsin.','The vehicle details and photos you enter are sent to the AI services of Google (Gemini) and Cloudflare, and to Anthropic as a fallback if configured. In its free service Google may also use and review submitted content to improve its products. Do not send plates, faces, documents or other personal information. You can withdraw consent anytime in Settings.'],'ac-yes':['Kabul ediyorum','I agree'],
  'ac-revoke-t':['Onay geri alınsın mı?','Withdraw consent?'],'ac-revoke-m':['Analiz yapabilmek için tekrar onay vermen gerekir.','You must consent again before running an analysis.'],'ac-revoke-b':['Geri al','Withdraw'],'ac-revoked':['Onay geri alındı','Consent withdrawn'],
  'err-photo':['En az 1 fotoğraf ekle.','Add at least 1 photo.'],'err-cmp':['İki aracı da seç.','Pick both cars.'],'err-same':['İki farklı araç seç.','Pick two different cars.'],
- 't-uygun':['Uygun görünüyor','Looks suitable'],'t-incele':['Ekspertizle incele','Inspect first'],'t-dikkat':['Dikkatli ol','Be careful'],'t-fiyat-yuksek':['Fiyat yüksek','Overpriced'],'t-uzak-dur':['Önerilmez','Not recommended'],'t-yetersiz':['Bilgi yetersiz','Not enough data'],
+ 't-uygun':['İyi görünüyor, ekspertizle doğrula','Looks good, confirm with an inspection'],'t-incele':['Ekspertizle incele','Inspect first'],'t-dikkat':['Dikkatli ol','Be careful'],'t-fiyat-yuksek':['Fiyat yüksek','Overpriced'],'t-uzak-dur':['Önerilmez','Not recommended'],'t-yetersiz':['Bilgi yetersiz','Not enough data'],
  'a2-uygun':['Yine de ekspertizsiz alma.','Still, get it inspected.'],'a2-incele':['Ekspertizden geçerse alınabilir.','Fine if it passes inspection.'],'a2-dikkat':['Pazarlıksız alma.','Do not buy without negotiating.'],'a2-dikkat0':['Kontrol ettirmeden alma.','Do not buy without a check.'],'a2-fiyat-yuksek':['Bu fiyata alma.','Not at this price.'],'a2-uzak-dur':['Hasar kaydı ağır.','The damage record is severe.'],'a2-yetersiz':['Puan için veri yetmedi.','Too little data for a score.'],
  'score-g':['Alınır','Good buy'],'score-y':['Düşünülebilir','Consider'],'score-r':['Riskli','Risky'],
  'r-why':['Neden?','Why?'],'r-src':['Kaynak: {x}','Source: {x}'],'r-price':['Kaça alınır?','What is a fair price?'],'r-mk':['{km} km için, {n} güncel ilandan. {d}','For {km} km, from {n} current listings. {d}'],'r-mk0':['{n} güncel ilandan. {d}','From {n} current listings. {d}'],'r-few':['Yalnızca {n} ilan bulundu, fikir verir ama puana katılmadı.','Only {n} listings found; indicative, not used in the score.'],'r-none':['Bu araç için yeterli güncel ilan bulamadık, bu yüzden fiyat uydurmuyoruz.','We did not find enough current listings, so we do not make up a price.'],'r-ask':['İstenen','Asking'],'r-fair':['Adil aralık','Fair range'],'r-scale':['İstenen {p}, adil aralık {a} ile {b}','Asking {p}, fair range {a} to {b}'],
@@ -394,7 +397,7 @@ const TXT={
  'y-hi':['Fiyatı {x} yüksek','Overpriced by {x}'],'y-mk':['{km} km için piyasa tahmini {x}','Market estimate for {km} km: {x}'],'y-mk0':['Piyasa ortancası {x}','Market median: {x}'],'y-lo':['Fiyatı {x} uygun','{x} below the market'],'y-fair':['Fiyatı piyasaya yakın','Price is close to the market'],'y-cheap':['Fiyatı şüpheli derecede düşük','Suspiciously low price'],'y-cheap2':['Hasar, rehin ve dolandırıcılık ihtimalini kontrol et.','Check for damage, liens and fraud.'],'y-km':['Kilometresi yaşına göre çok düşük','Very low mileage for its age'],'y-km2':['Muayene ve servis kayıtlarıyla doğrula.','Verify with inspection and service records.'],'y-kmh':['Kilometresi yüksek','High mileage'],'y-kmg':['Kilometresi yaşına uygun','Mileage fits its age'],'y-kmx':['Yılda ortalama {x} km yapmış','About {x} km a year on average'],'y-unk':['Kaporta bilgisi yok','No bodywork information'],'y-unk2':['Hasarsız kabul etmedik. Satıcıya sor, şemada işaretle.','We did not assume it is clean. Ask the seller and mark it on the diagram.'],'y-con':['Bilgiler birbiriyle çelişiyor','The details contradict each other'],'y-con2':['Motor, yakıt, vites ya da yılı ruhsattan kontrol et.','Check engine, fuel, gearbox or year on the registration.'],
  'n-h':['Pazarlığa hazırlan','Prepare to negotiate'],'n-first':['İlk teklifin','Your first offer'],'n-max':['En fazla ver','Pay at most'],'n-args':['Elindeki kozlar','Your arguments'],'n-none':['Teklif hesaplamak için istenen fiyat ve yeterli güncel ilan gerekli.','An asking price and enough current listings are needed to calculate an offer.'],'n-over':['Bu araç {x} üstünde.','This car is {x} above it.'],'n-parts':['{x} işlem görmüş, benzer orijinal araçlardan ucuz olmalı.','{x} worked on; it should cost less than comparable original cars.'],'n-send':['Satıcıya gönder','Send to the seller'],'n-copy':['Mesajı kopyala','Copy message'],'n-ask':['Satıcıya sor','Ask the seller'],'n-go':['Ekspertize geç','Go to inspection list'],'n-noargs':['Bu araç için özel bir koz bulunamadı. Tramer ve servis kaydı üzerinden konuş.','No specific argument was found. Use the damage and service records.'],
  'mg-1':['Merhaba, aracınızla ilgileniyorum.','Hello, I am interested in your car.'],'mg-2':['Tramer kaydını ve son muayene kilometresini paylaşır mısınız?','Could you share the damage record and the mileage at the last inspection?'],'mg-belt':['Triger kayışı değişti mi, faturası var mı?','Has the timing belt been replaced, and is there an invoice?'],'mg-parts':['{x} neden işlem gördü?','Why was the {x} worked on?'],'mg-lpg':['LPG ruhsata işli mi, montaj belgesi var mı?','Is the LPG kit on the registration, and is there an installation document?'],
- 'c-h':['Aracın başında kontrol et','Check at the car'],'c-share':['Listeyi paylaş','Share the list'],'c-pdf':['PDF olarak kaydet','Save as PDF'],
+ 'c-h':['Aracın başında kontrol et','Check at the car'],'c-share':['Listeyi kopyala','Copy the list'],'c-pdf':['PDF olarak kaydet','Save as PDF'],
  'c-tramer':['Tramer kaydı','Damage record'],'c-tramer2':['SMS veya e-Devlet ile sorgula','Query by SMS or e-Devlet'],'c-km':['Kilometre geçmişi','Mileage history'],'c-km2':['Muayene kayıtlarıyla karşılaştır','Compare with inspection records'],'c-boya':['Boya ve değişen','Paint and replaced panels'],'c-boya2':['Boya ölçüm cihazı iste','Ask for a paint gauge'],'c-rehin':['Rehin ve haciz','Liens and seizures'],'c-rehin2':['Noterden önce sorgula','Query before the notary'],'c-parts':['İşaretli parçalar','Marked panels'],'c-lpg':['LPG kontrolü','LPG check'],'c-lpg2':['Ruhsata işli mi, montaj ve sızdırmazlık belgesi var mı bak. Tankın üretim tarihini kontrol ettir.','See that it is on the registration with installation and leak-test documents. Have the tank date checked.'],'c-lpg3':['LPG’de çalışma','Running on LPG'],'c-lpg4':['Soğuk çalıştır, benzinden gaza geçişte tekleme ve gaz kokusu var mı bak','Cold start; watch for misfires or gas smell when it switches'],
  'g-h':['Garajım','My garage'],'g-cmp':['Karşılaştır','Compare'],'g-note':['Araçların bu telefonda saklanır. Eski analizlerin de burada.','Your cars are stored on this phone. Your earlier analyses are here too.'],'g-empty':['Henüz araç yok. İlk analizinden sonra burada görünür.','No cars yet. They appear here after your first analysis.'],'g-del-t':['Bu kayıt silinsin mi?','Delete this entry?'],'g-del-m':['Garajından kaldırılır, geri alınamaz.','It is removed from your garage and cannot be undone.'],
  'cmp-h':['İki aracı karşılaştır','Compare two cars'],'cmp-sub':['Garajından seç ya da yeni araç gir.','Pick from your garage or enter a new car.'],'cmp-1':['1. araç','Car 1'],'cmp-2':['2. araç','Car 2'],'cmp-win':['{x} daha mantıklı','{x} makes more sense'],'cmp-tie':['İkisi de aynı puanda','Both have the same score'],'cmp-nod':['Karar için veri yetmedi','Not enough data to decide'],'cmp-new':['Yeni kıyas','New comparison'],'cmp-note':['Kayıt bulunmaması aracın sorunsuz olduğunu göstermez.','No record does not mean the car has no problems.'],'cmp-back':['Garaja dön','Back to garage'],
@@ -406,13 +409,13 @@ const TXT={
  'guide-btn':['Nasıl fotoğraf çekmeliyim?','How should I take the photos?'],'guide-t':['Fotoğraf çekme','Taking photos'],'guide-1':['Hasarın bir yakından, bir de 3 metre geriden fotoğrafını çek.','Take one close-up and one from 3 meters.'],'guide-2':['Gündüz çek, flaş kullanma.','Shoot in daylight without flash.'],'guide-3':['Parçanın tamamı kadrajda olsun.','Keep the whole panel in frame.'],'guide-4':['Yansımayı azaltmak için hafif yandan çek.','Shoot slightly from the side to reduce reflections.'],
  'share-t':['Sonucu paylaş','Share the result'],'share-img':['Kartı paylaş','Share the card'],'share-wa':['WhatsApp ile gönder','Send on WhatsApp'],'share-copy':['Metni kopyala','Copy text'],'copy-ok':['Kopyalandı','Copied'],'copy-fail':['Kopyalanamadı','Could not copy'],'dl-ok':['Hazır','Done'],'dl-fail':['Dosya kaydedilemedi','Could not save the file'],'dl-copy':['Verilerin panoya kopyalandı','Your data was copied to the clipboard'],'k-ask':['Sen de bakacağın aracı sor','Check your next car too'],'k-risk1':['En önemli konu','Main point'],
  'rep-t':['Sonucu bildir','Report this result'],'rep-m':['Hatalı, yanıltıcı ya da uygunsuz bir sonuç gördüysen bize yaz. İnceleyip düzeltiriz.','Saw a wrong, misleading or inappropriate result? Tell us and we will review it.'],'rep-reason':['Sorun','Issue'],'rep-r1':['Fiyat yanlış','Price is wrong'],'rep-r2':['Araç ya da arıza bilgisi yanlış','Vehicle or fault info is wrong'],'rep-r3':['Uygunsuz veya zararlı içerik','Inappropriate or harmful content'],'rep-r4':['Diğer','Other'],'rep-note':['Açıklama (isteğe bağlı)','Details (optional)'],'rep-send':['Gönder','Send'],'rep-ok':['Bildirimin alındı, teşekkürler','Report received, thank you'],
- 'sett-h':['Ayarlar','Settings'],'s-look':['Görünüm ve dil','Appearance and language'],'th-auto':['Sistem','System'],'th-light':['Açık','Light'],'th-dark':['Koyu','Dark'],'s-acc':['Profil','Profile'],'s-nm':['Adını değiştir','Change name'],'s-dl':['Verilerimi indir','Download my data'],'s-out':['Çıkış yap','Sign out'],'s-del':['Hesabı Sil','Delete Account'],'s-legal':['Gizlilik','Privacy'],'s-ai':['Yapay zekâ veri onayı','AI data consent'],'s-riza':['Açık Rıza Metni','Consent text'],'s-kvkk':['KVKK Aydınlatma Metni','KVKK notice'],'s-delpage':['Hesap silme sayfası','Account deletion page'],'s-help':['Yardım','Help'],'s-mail':['Desteğe yaz','Contact support'],'s-rate':['Uygulamayı puanla','Rate the app'],'s-about':['Hakkında','About'],guest:['Misafir','Guest'],'guest-s':['Hesap açmadın, hakların bu telefona bağlı','No account; your credits are tied to this phone'],'s-up':['Hesap aç','Create an account'],'s-up1':['Hesap aç, 1 ücretsiz analiz daha','Create an account, 1 more free analysis'],
+ 'sett-h':['Ayarlar','Settings'],'s-look':['Görünüm ve dil','Appearance and language'],'th-auto':['Sistem','System'],'th-light':['Açık','Light'],'th-dark':['Koyu','Dark'],'s-acc':['Profil','Profile'],'s-nm':['Adını değiştir','Change name'],'s-dl':['Verilerimi indir','Download my data'],'s-dlc':['Verilerimi kopyala','Copy my data'],'s-out':['Çıkış yap','Sign out'],'s-del':['Hesabı Sil','Delete Account'],'s-legal':['Gizlilik','Privacy'],'s-ai':['Yapay zekâ veri onayı','AI data consent'],'s-riza':['Açık Rıza Metni','Consent text'],'s-kvkk':['KVKK Aydınlatma Metni','KVKK notice'],'s-delpage':['Hesap silme sayfası','Account deletion page'],'s-help':['Yardım','Help'],'s-mail':['Desteğe yaz','Contact support'],'s-rate':['Uygulamayı puanla','Rate the app'],'s-about':['Hakkında','About'],guest:['Misafir','Guest'],'guest-s':['Hesap açmadın, hakların bu telefona bağlı','No account; your credits are tied to this phone'],'s-up':['Hesap aç','Create an account'],'s-up1':['Hesap aç, 1 ücretsiz analiz daha','Create an account, 1 more free analysis'],
  'pwd-t':['Şifre değiştir','Change password'],'pwd-ok':['Şifren güncellendi','Password updated'],'name-ok':['Adın güncellendi','Name updated'],
  'out-t':['Çıkış yapılsın mı?','Sign out?'],'out-m':['Hesabına tekrar giriş yapabilirsin.','You can sign in again anytime.'],'out-g':['Misafir hesabından çıkarsan haklarına ve bu hesaba bir daha ulaşamazsın. Önce hesap açman iyi olur.','If you leave the guest account you can no longer reach it or its credits. Creating an account first is safer.'],
  'up-new':['Hesap aç','Create account'],'up-have':['Hesabım var','I have an account'],'up-m1':['Hakların ve garajın korunur, 1 ücretsiz analiz daha eklenir.','Your credits and garage are kept, plus 1 more free analysis.'],'up-m0':['Hakların ve garajın korunur, başka telefonda da girebilirsin.','Your credits and garage are kept and you can sign in on another phone.'],'up-m2':['Bu telefondaki garajın hesabına taşınır.','The garage on this phone moves to your account.'],'up-ok':['Hesabın hazır','Your account is ready'],
  'del-t':['Hesabı kalıcı olarak sil','Permanently delete account'],'del-m':['Hesabın, sunucudaki kayıtların, kalan hakların ve bu telefondaki garajın silinir. Geri alınamaz.','Your account, server records, remaining credits and the garage on this phone are deleted. This cannot be undone.'],'del-btn':['Evet, hesabımı sil','Yes, delete my account'],'del-step-auth':['Doğrulama başarısız, hiçbir şey silinmedi.','Verification failed, nothing was deleted.'],'del-step-server':['Sunucu kayıtların silinemedi, hesabın duruyor.','Server data could not be deleted; your account is kept.'],'del-step-fb':['Sunucu kayıtların silindi ama hesap kaydı silinemedi. Tekrar dene veya desteğe yaz.','Server records were deleted but the account record was not. Try again or contact support.'],'del-guest-recent':['Misafir hesapta yeniden doğrulama yapılamıyor. Tam silme için desteğe yaz.','Guest accounts cannot be re-verified. Contact support for full deletion.'],'del-ok':['Hesabın ve verilerin silindi','Your account and data were deleted'],
  'inv-t':['Arkadaşına öner','Tell a friend'],'inv-m':['Araç bakan bir arkadaşına uygulamanın bağlantısını gönder.','Send the app link to a friend who is looking for a car.'],'inv-copy':['Bağlantıyı kopyala','Copy link'],'inv-x':['Araç almadan önce ön değerlendirme:','A quick check before you buy a used car:'],
- 'faq-t':['Sık sorulanlar','FAQ'],'rate-t':['OtoSkor işine yaradı mı?','Was OtoSkor useful?'],'rate-m':['Birkaç saniyede puanlayabilirsin.','Rating takes a few seconds.'],'rate-yes':['Puanla','Rate'],
+ 'faq-t':['Sık sorulanlar','FAQ'],
  'login-err1':['E-posta ve şifre gerekli.','Email and password required.'],'login-err2':['Şifre en az 6 karakter olmalı.','Password must be at least 6 characters.'],'login-err3':['Ad Soyad gerekli (en az 2 karakter).','Full name required (min. 2 characters).'],'login-err6':['Geçerli bir e-posta yaz.','Enter a valid email.'],'login-err7':['Devam etmek için metinleri onayla.','Accept the texts to continue.'],'err-pwd1':['Bu hesap için şifre değiştirilemez.','Password cannot be changed for this account.'],'err-pwd2':['Yeni şifreler eşleşmiyor.','New passwords do not match.'],
  'forgot-need':['Önce e-posta adresini yaz.','Enter your email first.'],'forgot-ok':['Sıfırlama e-postası gönderildi. Gelmezse spam klasörüne bak.','Reset email sent. Check spam if it does not arrive.'],
  'fe-exists':['Bu e-posta zaten kayıtlı. “Hesabım var” ile giriş yap.','This email is already registered. Sign in instead.'],'fe-email':['E-posta adresi geçersiz.','Invalid email address.'],'fe-weak':['Şifre çok zayıf (en az 6 karakter).','Password too weak (min. 6 characters).'],'fe-cred':['E-posta veya şifre hatalı.','Incorrect email or password.'],'fe-many':['Çok fazla deneme. Biraz sonra tekrar dene.','Too many attempts. Try again later.'],'fe-net':['Ağ hatası. Bağlantını kontrol et.','Network error. Check your connection.'],'fe-recent':['Güvenlik için çıkış yapıp tekrar giriş yap.','For security, sign out and sign in again.'],'fe-disabled':['Bu hesap devre dışı.','This account is disabled.'],'fe-notallowed':['Bu giriş yöntemi şu an kapalı.','This sign-in method is disabled.'],'fe-gen':['İşlem başarısız. Tekrar dene.','Operation failed. Try again.'],'fe-pw-need':['Şifreni yaz.','Enter your password.'],
@@ -458,7 +461,7 @@ const FB_BASE='https://www.gstatic.com/firebasejs/10.12.0/';
 const $=id=>document.getElementById(id);
 const newDraft=()=>({s:{},el:{},km:'',fiyat:'',parts:{},heavy:false,clean:false,photo:null,via:''});
 /* slot: 0 = analiz edilecek araç, 1|2 = kıyas araçları; fix = kaportası düzeltilen sonuç */
-const S={lang:'tr',user:null,fu:null,bal:{paid:0,trial:0},balKnown:false,freeTotal:null,analyses:[],cur:null,scr:'home',hist:[],d:newDraft(),cmp:[null,null],slot:0,fix:null,open:null,q:'',dPh:[null,null,null],busy:{},adsReady:false,deleting:false,delServerDone:false,ratePending:false,cam:false,tani:null};
+const S={lang:'tr',user:null,fu:null,bal:{paid:0,trial:0},balKnown:false,freeTotal:null,analyses:[],cur:null,scr:'home',hist:[],d:newDraft(),cmp:[null,null],slot:0,fix:null,open:null,q:'',dPh:[null,null,null],busy:{},adsReady:false,deleting:false,delServerDone:false,cam:false,tani:null};
 const fb={ready:false,auth:null,m:null,err:null};
 window.addEventListener('unhandledrejection',e=>{e.preventDefault();try{console.warn('[hata] '+(e.reason&&e.reason.message||e.reason))}catch(x){}});
 
@@ -491,8 +494,10 @@ function plat(){try{return(Cap()&&Cap().getPlatform&&Cap().getPlatform())||'web'
 function isNative(){try{const c=Cap();if(!c)return false;if(c.isNativePlatform)return!!c.isNativePlatform();return plat()!=='web'}catch(e){return false}}
 function plug(n){try{return(Cap()&&Cap().Plugins&&Cap().Plugins[n])||null}catch(e){return null}}
 function openExt(url){if(!url)return;try{if(isNative()||/^mailto:/i.test(url))window.location.href=url;else window.open(url,'_blank','noopener')}catch(e){}}
-function storeUrl(){const u=CFG.STORE_URLS||{};return plat()==='ios'||(!isNative()&&/iPhone|iPad/.test(navigator.userAgent))?u.ios:isNative()?u.android:u.androidWeb}
-function openStore(){openExt(storeUrl())}
+const isIos=()=>plat()==='ios'||(!isNative()&&/iPhone|iPad/.test(navigator.userAgent));
+/** Başkasına gönderilen bağlantı. */
+function shareUrl(){const u=CFG.STORE_URLS;return isIos()?u.ios:CFG.PLAY_LIVE?u.androidWeb:CFG.SITE_URL}
+function openStore(){const u=CFG.STORE_URLS;openExt(plat()==='android'?u.android:isIos()||!CFG.PLAY_LIVE?u.ios:u.androidWeb)}
 function mailSupport(){if(!CFG.SUPPORT_EMAIL){toast(mailFix('{MAIL}'));return}openExt('mailto:'+CFG.SUPPORT_EMAIL+'?subject='+encodeURIComponent('OtoSkor'))}
 let _tt;
 function toast(msg,ms){const e=$('toast');e.textContent=msg;e.classList.add('on');clearTimeout(_tt);_tt=setTimeout(()=>e.classList.remove('on'),ms||3400)}
@@ -588,7 +593,6 @@ function navigate(s,replace){
   render(s);
   const b=$('scr-'+s).querySelector('.body');if(b)b.scrollTop=0;
   bannerSync();
-  if(was==='results'&&TABS.includes(s))maybeRate();
 }
 function back(){
   const p=S.hist.pop();
@@ -685,10 +689,10 @@ function refreshUser(){
 function okEntry(e){return!!e&&typeof e==='object'&&(e.type==='compare'?!!(e.a&&e.b&&e.a.car&&e.b.car):['analysis','photo'].includes(e.type)&&!!e.car)}
 function loadHist(uid){const h=lsGet('hist.'+uid);return(Array.isArray(h)?h:[]).filter(okEntry).slice(0,50)}
 function saveHist(){if(S.user)lsSet('hist.'+S.user.uid,S.analyses.slice(0,50))}
-function addHist(e){S.analyses.unshift(e);S.analyses=S.analyses.slice(0,50);saveHist();noteSuccess()}
+function addHist(e){S.analyses.unshift(e);S.analyses=S.analyses.slice(0,50);saveHist()}
 function saveDraft(){lsSet('draft',S.d);lsSet('cmpd',S.cmp)}
 function resetState(){
-  Object.assign(S,{user:null,fu:null,bal:{paid:0,trial:0},balKnown:false,freeTotal:null,analyses:[],cur:null,dPh:[null,null,null],cmp:[null,null],slot:0,fix:null,dam:null,cmpRes:null,ratePending:false,deleting:false,delServerDone:false});
+  Object.assign(S,{user:null,fu:null,bal:{paid:0,trial:0},balKnown:false,freeTotal:null,analyses:[],cur:null,dPh:[null,null,null],cmp:[null,null],slot:0,fix:null,dam:null,cmpRes:null,deleting:false,delServerDone:false});
   MS.slice().forEach(closeM);
 }
 async function onUser(u){
@@ -867,7 +871,10 @@ function errMsg(e){
 }
 async function aiRun(o){
   let d;
-  try{d=await api('/v1/ai',{method:'POST',timeout:o.grounded?65000:45000,body:o})}catch(e){syncMe();throw e}
+  const rid=RIDK[o.mode]&&ridFor(o);
+  try{d=await api('/v1/ai',{method:'POST',timeout:o.grounded?90000:45000,body:rid?Object.assign({},o,{rid}):o})}
+  catch(e){if(rid&&!['OFFLINE','TIMEOUT','RATE'].includes(e.code)){const r=lsGet('rid');if(r){r.acik=false;lsSet('rid',r)}}syncMe();throw e}
+  if(rid)lsDel('rid');
   if(d.balance)setBal(d.balance);
   const mk=Array.isArray(d.market)?d.market:null;let j=null;
   try{j=parseJ(String(d.text||''))}catch(e){}
@@ -899,21 +906,35 @@ function updAll(){
 }
 
 /* ---------- Bekleyen iş: hak kontrolü, reklam, doğrulama, analiz ---------- */
-/* job = {kind:'an'|'cmp'|'dam', stage:'login'|'ad'|'claim'|'run', nonce, ts}. Diskte durur; uygulama kapansa da kaybolmaz. */
+/* job = {kind:'an'|'cmp'|'dam', stage:'login'|'claim'|'run', ts}; oduller = izlenmiş ama onaylanmamış reklamlar [{nonce,ts,uid}].
+   İkisi de diskte ve ayrı durur: başka iş başlatmak izlenmiş reklamın kaydını silmez. */
 const JOBMAX=3600e3;
 function job(o){if(!o){lsDel('job');return}lsSet('job',Object.assign({ts:Date.now(),uid:S.user&&S.user.uid},o))}
 function getJob(){const j=lsGet('job');if(!j||!RUN[j.kind]||Date.now()-j.ts>JOBMAX){if(j)lsDel('job');return null}return j}
+function odul(){const u=S.user&&S.user.uid;return arr(lsGet('odul'),5).filter(o=>o&&o.uid===u&&Date.now()-o.ts<JOBMAX)}
+function odulYaz(l){if(l.length)lsSet('odul',l.slice(-5));else lsDel('odul')}
 const RUN={an:runAnalyze,cmp:runCmp,dam:runDam};
 function check(kind){
   if(kind==='an'){const c=carOf(S.d);if(!c.brand||!c.model||!c.year){if(S.scr==='ilan')showE('ilerr',t('il-need'));else{navigate('sec');showE('secerr',t('sum-0'))}return false}}
   if(kind==='cmp'){if(!S.cmp[0]||!S.cmp[1]){showE('cmperr',t('err-cmp'));return false}if(JSON.stringify(carOf(S.cmp[0]))===JSON.stringify(carOf(S.cmp[1]))){showE('cmperr',t('err-same'));return false}}
   if(kind==='dam'&&!S.dPh.some(Boolean)){showE('derr',t('err-photo'));return false}
-  ['ilerr','secerr','kperr','cmperr','derr'].forEach(hideE);return true;
+  ['ilerr','secerr','kperr','cmperr','derr'].forEach(hideE);
+  const e=eksikPuan(kind);if(!e||e.d.puansiz)return true;
+  _need={kind,...e};$('nd-m').textContent=t('nd-m',{x:e.l.map(a=>t('a-'+a)).join(', ')+(kind==='cmp'?' ('+carName(carOf(e.d))+')':'')});openM('m-need');return false;
 }
+/** Puanın dayandığı iki bilgi: istenen fiyat ve kilometre. Eksikse reklamdan ve analizden önce sorulur. */
+function eksikPuan(kind){
+  const L=kind==='an'?[S.d]:kind==='cmp'?S.cmp:[];
+  for(let i=0;i<L.length;i++){const l=['km','fiyat'].filter(a=>!(+L[i][a]>0));if(l.length&&!L[i].puansiz)return{d:L[i],l,slot:kind==='cmp'?i+1:0}}
+  return null;
+}
+let _need=null;
+function needFill(){const n=_need;closeM('m-need');S.slot=n.slot;S.open=null;navigate('sec');const e=$('in-'+n.l[0]);e.scrollIntoView({block:'center'});e.focus()}
+function needSkip(){const n=_need;closeM('m-need');n.d.puansiz=true;saveDraft();start(n.kind)}
 async function start(kind){
   if(S.busy.run||S.busy.ad||!check(kind)||!(await ensureConsent()))return;
-  const j=getJob();if(j&&j.stage==='claim'&&j.kind===kind){await claimRun(j);return}
-  if(noCredit()){gate(kind);return}
+  if(odul().length){await claimRun(kind);return}
+  if(noCredit()&&!openRid(kind)){gate(kind);return}
   await run(kind);
 }
 const doAnalyze=()=>start('an'),doCmp=()=>start('cmp'),doDam=()=>start('dam');
@@ -928,27 +949,42 @@ function gate(kind,ask){
 function gateAd(){closeM('m-gate');watchAd(_gate)}
 function gateLogin(){closeM('m-gate');job({kind:_gate,stage:'login'});openUpgrade('up')}
 let _fail='an';
-function fail(kind,msg){_fail=kind;$('fl-m').textContent=msg;openM('m-fail')}
+function fail(kind,msg,ad){_fail=kind;$('fl-m').textContent=msg;$('fl-ad').hidden=!ad;openM('m-fail')}
+function failAd(){closeM('m-fail');watchAd(_fail,true)}
 function failRetry(){closeM('m-fail');start(_fail)}
 const visible=()=>document.hidden?new Promise(r=>document.addEventListener('visibilitychange',function f(){if(!document.hidden){document.removeEventListener('visibilitychange',f);r()}})):Promise.resolve();
-async function run(kind,again){
-  if(S.busy.run)return;setBusy('run',true);S.wasHidden=document.hidden;
-  let next=null;
-  try{job({kind,stage:'run'});work('w-'+kind,'w-ai');await RUN[kind]();job(null)}
-  catch(e){
-    const net=e&&(e.code==='OFFLINE'||e.code==='TIMEOUT');
+async function run(kind){
+  if(S.busy.run)return;setBusy('run',true);let next=null;
+  try{
+    job({kind,stage:'run'});work('w-'+kind,'w-ai');
+    for(let i=0,net=false;;i++){
+      try{await RUN[kind]();break}
+      catch(e){ // kopan istek aynı rid ile bir kez yinelenir; ilk istek sunucuda sürüyorsa (RATE) kısa aralıkla beklenir
+        if((e.code==='OFFLINE'||e.code==='TIMEOUT')&&!net){net=true;await visible();await wait(1500);continue}
+        if(e.code==='RATE'&&net&&i<8){await wait(5000);continue}
+        throw e;
+      }
+    }
+    job(null);
+  }catch(e){
     if(e&&e.code==='NO_CREDIT'){job(null);next=()=>gate(kind,true)}
-    else if(net&&S.wasHidden&&!again){ // arka planda kopan istek: öne gelince hak duruyorsa bir kez kendiliğinden yinelenir
-      await visible();await syncMe();
-      next=noCredit()?()=>fail(kind,t('fl-bg')):()=>run(kind,true);
-    }else{if(!net)job(null);if(!(e instanceof ApiErr))console.warn('[run] '+(e&&e.message));next=()=>fail(kind,errMsg(e))}
+    else{if(!openRid(kind))job(null);if(!(e instanceof ApiErr))console.warn('[run] '+(e&&e.message));next=()=>fail(kind,errMsg(e))}
   }finally{setBusy('run',false);work(null)}
   if(next)next();
+}
+/* rid: yanıtı gelmemiş analizin kimliği. Aynı istek yinelenirse sunucu 10 dk içinde ikinci hak düşmeden saklı sonucu verir. */
+const RIDMAX=600e3,RIDK={analyze:'an',compare:'cmp',damage:'dam'};
+function openRid(kind){const r=lsGet('rid');return!!r&&r.kind===kind&&r.acik&&Date.now()-r.ts<RIDMAX}
+function hash(x){let h=5381;for(let i=0;i<x.length;i++)h=(h*33^x.charCodeAt(i))>>>0;return h+'.'+x.length}
+function uuid(){const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;return[...b].map((x,i)=>([4,6,8,10].includes(i)?'-':'')+x.toString(16).padStart(2,'0')).join('')}
+function ridFor(o){
+  const key=hash(JSON.stringify(o)),e=lsGet('rid');
+  const r=e&&e.key===key&&Date.now()-e.ts<RIDMAX?e:{rid:uuid(),key,kind:RIDK[o.mode],ts:Date.now()};r.acik=true;lsSet('rid',r);return r.rid;
 }
 /** Açılışta ya da öne gelince: izlenmiş reklamın onayı yarım kaldıysa sürdürür, analiz yarım kaldıysa ana ekranda sorar. */
 function resumeJob(){
   if(S.busy.run||S.busy.ad||!S.user)return;const j=getJob();
-  if(j&&j.stage==='claim'&&j.uid===S.user.uid&&!MS.length)claimRun(j);else if(S.scr==='home')renderHome();
+  if(j&&j.stage==='claim'&&odul().length&&!MS.length)claimRun(j.kind);else if(S.scr==='home')renderHome();
 }
 
 /* ---------- Reklam (AdMob ödüllü) ---------- */
@@ -971,9 +1007,10 @@ function adsInit(){
 }
 function adLog(w,e){try{console.warn('[ads] '+w+' failed code='+(e&&e.code)+' msg='+(e&&e.message||e))}catch(x){}}
 /** Hak yalnızca reklamın ödül olayı gelince istenir. Yüklenemez ya da yarıda kapanırsa hak yoktur. */
-async function watchAd(kind){
-  if(S.busy.ad||S.busy.run)return;setBusy('ad',true);
-  let end=null,hs=[],j=null;
+async function watchAd(kind,yeni){
+  if(S.busy.ad||S.busy.run)return;if(!yeni&&odul().length){await claimRun(kind);return}
+  setBusy('ad',true);
+  let end=null,hs=[],won=false;
   work('w-ad','w-ad2');
   try{
     await adsInit();
@@ -986,9 +1023,9 @@ async function watchAd(kind){
     }
     const o={adId:ids.rewarded,isTesting:TEST()};if(nonce)o.ssv={userId:uid,customData:nonce};
     /* Eklenti, reklam yarıda kapanınca söz (promise) döndürmez; sonuç olaylardan okunur. */
-    let done,won=false;const fin=new Promise(r=>{done=r});
+    let done;const fin=new Promise(r=>{done=r});
     const on=async(ev,f)=>{try{hs.push(await A.addListener(ev,f))}catch(e){}};
-    const ok=()=>{if(won)return;won=true;j={kind,stage:'claim',nonce,ts:Date.now(),uid};job(j)};
+    const ok=()=>{if(won)return;won=true;odulYaz(odul().concat({nonce,ts:Date.now(),uid}));job({kind,stage:'claim'})};
     await on('onRewardedVideoAdReward',ok);
     await on('onRewardedVideoAdDismissed',()=>setTimeout(()=>done(won?'ok':'cancel'),won?0:1200));
     await on('onRewardedVideoAdFailedToShow',e=>{adLog('show',e);done('fail')});
@@ -997,28 +1034,32 @@ async function watchAd(kind){
     const r=await fin;if(r==='cancel')end=()=>fail(kind,t('ad-cancel'));else if(r==='fail'&&!won)throw new ApiErr('AD');
   }catch(e){end=()=>fail(kind,e&&e.code==='AD'?t('ad-fail'):errMsg(e))}
   finally{hs.forEach(h=>{try{h&&h.remove&&h.remove()}catch(e){}});setBusy('ad',false);work(null)}
-  if(j)await claimRun(j);else if(end)end();
+  if(won)await claimRun(kind);else if(end)end();
 }
-/** Onay: PENDING ise 2 sn arayla en çok 8 deneme. Sonra analiz kendiliğinden başlar. */
-async function claimRun(j){
+/** Onay: PENDING ise 2 sn arayla en çok 8 deneme. İzlenmiş her reklam sırayla sorulur; biri onaylanınca istenen iş kendiliğinden başlar.
+ *  Onay gelmezse kayıt durur ve hem tekrar deneme hem yeni reklam yolu açık kalır; kullanıcı kilitlenmez. */
+async function claimRun(kind){
   if(S.busy.ad||S.busy.run)return;setBusy('ad',true);work('w-claim','w-claim2');
-  let end=null;
+  const hak=!noCredit()&&S.balKnown,max=hak?1:8;let end=null,ok=false; // zaten hak varsa kullanıcı bekletilmez
   try{
-    for(let i=0;;i++){
-      try{
-        const d=await api(j.nonce?'/v1/reward/claim':'/v1/reward',{method:'POST',body:j.nonce?{nonce:j.nonce}:{},timeout:20000});
-        setBal(d.balance);break;
-      }catch(e){
-        if(e.code==='PENDING'&&i<7){await wait(2000);continue}
-        if(['PENDING','OFFLINE','TIMEOUT','SERVER','RATE'].includes(e.code)||e.status>=500){end=()=>fail(j.kind,e.code==='PENDING'?t('ad-late'):errMsg(e));break} // iş diskte kalır
-        job(null);await syncMe();if(noCredit()||!S.balKnown)end=()=>fail(j.kind,errMsg(e));break; // belki önceki denemede verildi
+    for(let i=0;i<max&&!ok;i++){
+      let bekle=false,son=null;
+      for(const o of odul()){
+        const sil=()=>odulYaz(odul().filter(x=>x.ts!==o.ts));
+        try{const d=await api(o.nonce?'/v1/reward/claim':'/v1/reward',{method:'POST',body:o.nonce?{nonce:o.nonce}:{},timeout:20000});sil();setBal(d.balance);ok=true;break}
+        catch(e){son=e;if(e.code==='PENDING'){bekle=true;continue}if(['OFFLINE','TIMEOUT','RATE','AUTH'].includes(e.code)||e.status>=500){bekle=false;break}sil()}
       }
+      if(ok)break;
+      if(!son||(!odul().length)){await syncMe();ok=!noCredit()&&S.balKnown;if(!ok)end=()=>fail(kind,errMsg(son));break} // belki önceki denemede verildi
+      if(!bekle){end=()=>fail(kind,errMsg(son));break}
+      if(i===max-1||(son.reason==='SOFT_LIMIT'&&i>=3)){end=()=>fail(kind,t('ad-late'),true);break}
+      await wait(2000);
     }
   }finally{setBusy('ad',false);work(null)}
-  if(end){end();return}
-  if(j.kind==='dam'&&!S.dPh.some(Boolean)){job(null);navigate('photo');toast(t('ad-ready'),6000);return}
-  if(!check(j.kind)){job(null);return}
-  await run(j.kind);
+  if(!ok&&!hak){if(end)end();return}
+  if(kind==='dam'&&!S.dPh.some(Boolean)){job(null);navigate('photo');toast(t('ad-ready'),6000);return}
+  if(!check(kind)){job(null);return}
+  await run(kind);
 }
 
 /* ---------- Şerit reklam: menünün altında, yalnız menülü ekranlarda ---------- */
@@ -1050,15 +1091,6 @@ async function bannerApply(){
 
 /* ---------- Puanla ---------- */
 async function rateApp(){const R=plug('InAppReview');if(isNative()&&R&&R.requestReview){try{await R.requestReview();return}catch(e){}}openStore()}
-function noteSuccess(){
-  const n=(lsGet('okCount')|0)+1;lsSet('okCount',n);
-  if(n>=3&&!lsGet('ratePrompted'))S.ratePending=true;
-}
-function maybeRate(){
-  if(!S.ratePending||lsGet('ratePrompted'))return;
-  S.ratePending=false;
-  setTimeout(()=>{if(!MS.length&&S.user){lsSet('ratePrompted',true);openM('m-rate')}},700);
-}
 /* ---------- Yapay zekâ açık onayı (Apple 5.1.2(i)) ---------- */
 let _acRes=null;
 function aiConsentOn(){return lsGet('aiConsent2')===true}
@@ -1105,7 +1137,8 @@ function pickFile(inp){
   S.cam=true;bannerSync();const off=()=>{S.cam=false;bannerSync();window.removeEventListener('focus',f);inp.removeEventListener('cancel',off);inp.removeEventListener('change',off)},f=()=>setTimeout(off,800);
   window.addEventListener('focus',f);inp.addEventListener('cancel',off);inp.addEventListener('change',off);inp.click();
 }
-function takePhoto(){pickFile($('psfi'))}
+const droid=()=>plat()==='android'; // iOS seçicisi kamera ve galeriyi zaten birlikte sunar
+function takePhoto(gal){const e=$('psfi');if(droid()&&!gal)e.setAttribute('capture','environment');else e.removeAttribute('capture');pickFile(e)}
 async function photoPicked(inp){
   const f=inp.files&&inp.files[0];if(!f)return;const b=await loadPhoto(f);inp.value='';if(!b)return;
   S.d=newDraft();S.d.photo=b;S.d.via='foto';S.tani=null;if(S.scr!=='tani')navigate('tani');else render('tani');doPhScan();
@@ -1126,7 +1159,7 @@ function renderTani(){
   $('tn-body').innerHTML=x.load?'<h1>'+esc(t('tn-load'))+'</h1><div class="spin"></div>':ok?
     '<h1>'+esc(t('tn-h'))+'</h1><button class="pick" onclick="taniOk()"><span><b>'+esc(x.brand+' '+x.model)+'</b><span class="sm">'+esc(x.conf==='high'?(x.year||''):t('tn-low'))+'</span></span><span style="font-weight:600;color:var(--lk)">'+esc(t('tn-yes'))+'</span></button><button class="lnk" onclick="taniNo()">'+esc(t('tn-no'))+'</button><div class="sec ln" style="margin-top:4px"><h2>'+esc(t('tn-cant'))+'</h2><p style="font-size:17px">'+esc(t('tn-cant2'))+'</p></div>':
     '<h1>'+esc(t('tn-none'))+'</h1><p class="p">'+esc(x.err||t('tn-none2'))+'</p>';
-  $('tn-foot').innerHTML=x.load?'':ok?'<button class="bp" onclick="taniOk()">'+esc(t('tn-go'))+'</button>':'<button class="bp" onclick="taniNo()">'+esc(t('h-sec'))+'</button><button class="bo" onclick="takePhoto()">'+esc(t('tn-again'))+'</button>';
+  $('tn-foot').innerHTML=x.load?'':ok?'<button class="bp" onclick="taniOk()">'+esc(t('tn-go'))+'</button>':'<button class="bp" onclick="taniNo()">'+esc(t('h-sec'))+'</button><button class="bo" onclick="takePhoto()">'+esc(t('tn-again'))+'</button>'+(droid()?'<button class="lnk c" onclick="takePhoto(true)">'+esc(t('h-gal'))+'</button>':'');
 }
 function taniOk(){
   const x=S.tani,n=E.parseListing(x.brand+' '+x.model,V(),Date.now()); // "Peugeot 208 GT" -> marka + seri
@@ -1168,7 +1201,12 @@ function pCmp(a,b){
 
 /* ---------- Yanıtı temizleme (eksik alan boş kalır) ---------- */
 const SITE=/\b(?:arabam|sahibinden|letgo|otoplus|araba|arabasat|vavacars|hurriyetoto|otomoto|ikinciyeni|carvak|otonomi)\.com(?:\.tr)?\b/gi; // ilan sitesi adı ekrana çıkmaz
-function clean(v,max){return str(v,max).replace(SITE,S.lang==='en'?'listings':'ilanlar')}
+/* Uzantısız geçen site adı yalnız site anlamındaysa temizlenir; "sahibinden satılık" ve "arabam çalışmıyor" kalır. */
+const AD_EK=/(^|[^\p{L}])(?:sahibinden|arabam|letgo)(['’](?:da|de|dan|den|ta|te|tan|ten|ın|in|un|nın|nin)(?!\p{L})|\s+(?=ilan|listing)|\s+(?=site|üzerin))/giu,AD_YALIN=/^(?:sahibinden|arabam|letgo)$|(^|[^\p{L}])letgo(?!\p{L})/giu;
+function clean(v,max){
+  const en=S.lang==='en',il=en?'listings':'ilanlar',ek={da:'da',de:'da',ta:'da',te:'da',dan:'dan',den:'dan',tan:'dan',ten:'dan'};
+  return str(v,max).replace(SITE,il).replace(AD_EK,(m,a,b,i,x)=>{const c=x.slice(i+m.length),k=b.trim();return a+(k?(en?il:'ilanlar'+(ek[k.slice(1).toLowerCase()]||'ın')):/^(ilan|listing)/i.test(c)?'':en?'listing ':/^site/i.test(c)?'ilan ':'internet ')}).replace(AD_YALIN,(m,a)=>(a||'')+il);
+}
 function nSev(v){return['high','medium','low'].includes(v)?v:'medium'}
 function nSev2(v){return['minor','moderate','severe'].includes(v)?v:'moderate'}
 function rng(a,b){a=tl(a);b=tl(b);return a&&b?{min:Math.min(a,b),max:Math.max(a,b)}:null}
@@ -1209,7 +1247,7 @@ function renderSec(){
   const d=cur(),o=E.otomatik(V(),d,Date.now());
   $('sec-h').textContent=t(S.slot?'sec-h'+S.slot:'sec-h');
   $('secbody').innerHTML=SIRA.map(a=>{
-    if(a==='km'||a==='fiyat')return'<div class="li"><label class="row"><span>'+esc(t('a-'+a))+'</span><input inputmode="numeric" maxlength="13" autocomplete="off" placeholder="'+esc(t('sec-type'))+'" value="'+esc(d[a]?num(+d[a]):'')+'" oninput="numIn(this,\''+a+'\')"></label></div>';
+    if(a==='km'||a==='fiyat')return'<div class="li"><label class="row"><span>'+esc(t('a-'+a))+'</span><input id="in-'+a+'" inputmode="numeric" maxlength="13" autocomplete="off" placeholder="'+esc(t('sec-type'))+'" value="'+esc(d[a]?num(+d[a]):'')+'" oninput="numIn(this,\''+a+'\')"></label></div>';
     const v=d.s[a]||o[a],op=S.open===a;
     return'<div class="li" id="r-'+a+'"><button class="row" onclick="openRow(\''+a+'\')" aria-expanded="'+op+'"><span>'+esc(t('a-'+a))+'</span><b class="'+(v?'':'s')+'">'+esc(v?vt(a,v):t('sec-pick'))+'</b></button>'+(op?'<div id="ops-in"></div>':'')+'</div>';
   }).join('');
@@ -1324,12 +1362,12 @@ async function runCmp(){
 async function runDam(){
   const raw=await aiRun(pDam(S.dPh.filter(Boolean)));
   S.dam={areas:arr(raw.areas,6).map(a=>{const p=rng(a&&a.part_min,a&&a.part_max)||{min:0,max:0},l=rng(a&&a.labor_min,a&&a.labor_max)||{min:0,max:0};return{name:clean(a&&a.name,80),sev:nSev2(a&&a.severity),p,l,note:clean(a&&a.note,220)}}).filter(a=>a.name),summary:clean(raw.summary,500),sources:sources(raw)};
-  noteSuccess();navigate('photo');
+  navigate('photo');
 }
-function resetDam(){S.dam=null;S.dPh=[null,null,null];renderPhoto();maybeRate()}
+function resetDam(){S.dam=null;S.dPh=[null,null,null];renderPhoto()}
 
 /* ---------- Sonuç ---------- */
-const TON={uygun:'g',incele:'g',dikkat:'y','fiyat-yuksek':'r','uzak-dur':'r',yetersiz:'n'},CLS={g:'ok',y:'wr',r:'bad',n:''},HEX={g:'#3FD0A4',y:'#F5B041',r:'#FF7A66',n:'#C9D6E2'};
+const TON={uygun:'g',incele:'y',dikkat:'y','fiyat-yuksek':'r','uzak-dur':'r',yetersiz:'n'},CLS={g:'ok',y:'wr',r:'bad',n:''},HEX={g:'#3FD0A4',y:'#F5B041',r:'#FF7A66',n:'#C9D6E2'};
 /** Karar: motorlu kayıtta motorun tavsiyesi; 1.0 kayıtlarında o günkü puan aralığı. */
 function karar(r){
   if(r.v2)return{k:'t-'+r.v2.tavsiye,c:TON[r.v2.tavsiye]||'n'};
@@ -1363,14 +1401,14 @@ function reasons(r){
 }
 function srcList(r){
   let g=0;const l=(r.sources||[]).filter(x=>x.u).map(x=>{
-    const s=(x.t+' '+x.u).match(SITE),goog=/vertexaisearch\.cloud\.google\.com|google\.com/.test(x.u);if(s&&!goog)return''; // kendi derlediğimiz ilan verisi; Google sonucu gizlenmez, yalnız ilan sitesi adı yazılmaz
+    const s=(x.t+' '+x.u).match(SITE)||x.t.match(AD_YALIN),goog=/vertexaisearch\.cloud\.google\.com|google\.com/.test(x.u);if(s&&!goog)return''; // kendi derlediğimiz ilan verisi; Google sonucu gizlenmez, yalnız ilan sitesi adı yazılmaz
     return'<a class="lnk" style="font-size:15px" href="'+esc(x.u)+'" target="_blank" rel="noopener noreferrer">'+esc(s||!x.t?t('r-g')+' '+(++g):x.t)+'</a>';
   }).filter(Boolean);
   return l.length?'<div style="display:flex;flex-wrap:wrap;column-gap:18px">'+l.join('')+'</div>':'';
 }
 const det=(k,h)=>h?'<details><summary>'+esc(t(k))+ICO(I_CHEV,18)+'</summary><div>'+h+'</div></details>':'';
 const kv=(a,b)=>b?'<div class="kv"><span>'+esc(a)+'</span><b>'+esc(b)+'</b></div>':'';
-const cEv=(a)=>a<3?'var(--bad)':a<7?'var(--wr)':'var(--ok)';
+const cEv=(a)=>a<5?'var(--bad)':a<7.5?'var(--wr)':'var(--ok)';
 function bars(r){
   const l=r.v2?r.v2.kirilim.slice().sort((a,b)=>(a.puan==null)-(b.puan==null)||['fiyat','kmYas','risk','mekanik','bakim','yakit'].indexOf(a.k)-['fiyat','kmYas','risk','mekanik','bakim','yakit'].indexOf(b.k)).map(x=>[t('k-'+x.k),x.puan]):Object.keys(r.breakdown||{}).filter(k=>TXT['bd-'+k]).map(k=>[t('bd-'+k),r.breakdown[k]]);
   return l.map(([a,p])=>{const h=typeof p==='number';return'<div class="bar"><span>'+esc(a)+'</span><i>'+(h?'<u style="width:'+p*10+'%;background:'+cEv(p)+'"></u>':'')+'</i><b class="'+(h?'':'nd')+'">'+esc(h?pt1(p):t('r-nod'))+'</b></div>'}).join('');
@@ -1510,7 +1548,7 @@ function renderCmp(e){
    row('a-yil',x=>x.car.year)+row('a-fiyat',x=>+x.car.price?num(+x.car.price):'')+row('ct-est',est)+row('a-km',x=>+x.car.km?num(+x.car.km):'')+(n?row('ct-risk',x=>rs(x)?t('ct-rec',{n:rs(x)}):t('ct-0'),x=>rs(x)?'bad':'')+row('ct-dmg',x=>kapShort(x.car).replace(t('kp-clean'),t('none')))+row('ct-conf',x=>pctT(x.v2.guven.yuzde)):'')+'</tbody></table>'+
    (pc(a)||pc(b)?'<div style="margin-top:16px">'+pc(a)+pc(b)+'</div>':'')+(e.verdict?'<p style="margin-top:16px">'+esc(e.verdict)+'</p>':'')+srcList(e)+'<p class="xs" style="margin:18px 0 14px;text-align:center">'+esc(t('cmp-note'))+' '+esc(t('mkt-note'))+'</p><div class="stk"><button class="bp" onclick="resetCmp();navigate(\'history\')">'+esc(t('cmp-back'))+'</button><button class="bo" onclick="resetCmp()">'+esc(t('cmp-new'))+'</button></div>';
 }
-function resetCmp(){S.cmpRes=null;renderCompare();maybeRate()}
+function resetCmp(){S.cmpRes=null;renderCompare()}
 
 /* ---------- Garaj ---------- */
 function renderHist(){
@@ -1525,7 +1563,7 @@ async function delHist(i){if(await askConfirm({title:t('g-del-t'),msg:t('g-del-m
 /* ---------- Paylaşım kartı ---------- */
 function shareText(r){
   const k=karar(r),a=adilOf(r),m=mkOf(r),x=a?{min:a.alt,max:a.ust}:m&&m.min?m:null;
-  return'OtoSkor\n'+carName(r.car)+(carLine(r.car)?', '+carLine(r.car):'')+'\n'+puan(r)+' / 10, '+t(k.k)+'\n'+(x?t('r-fair')+': '+num(x.min)+' – '+fmtTL(x.max)+'\n'+t('mkt-note')+'\n':'')+t('disc-short')+'\n'+(CFG.STORE_URLS||{}).androidWeb;
+  return'OtoSkor\n'+carName(r.car)+(carLine(r.car)?', '+carLine(r.car):'')+'\n'+puan(r)+' / 10, '+t(k.k)+'\n'+(x?t('r-fair')+': '+num(x.min)+' – '+fmtTL(x.max)+'\n'+t('mkt-note')+'\n':'')+t('disc-short')+'\n'+shareUrl();
 }
 async function karne(r){
   await fontsReady();
@@ -1534,7 +1572,7 @@ async function karne(r){
   const ink={g:'#04231A',y:'#1A1204',r:'#2A0A04',n:'#10161D'}[k.c];
   x.fillStyle='#F1F4F7';x.fillRect(0,0,390,530);x.fillStyle=HEX[k.c];x.fillRect(0,0,390,184);
   const pl=carName(r.car).toUpperCase();x.font='700 24px '+K;const pw=Math.min(318,x.measureText(pl).width)+24;x.fillStyle='#F5F7F9';x.fillRect(24,24,pw+20,36);x.fillStyle='#1F5FBF';x.fillRect(24,24,20,36);x.fillStyle='#10161D';x.fillText(pl,56,50,318);
-  const kt=t(k.k);x.font='700 40px '+B;const kl=wrap(x,kt,230);kl.slice(0,2).forEach((q,i)=>T(q,24,164-(Math.min(2,kl.length)-1-i)*42,'700 40px '+B,ink));
+  const kt=t(k.k);let kf=40,kl;do{x.font='700 '+kf+'px '+B;kl=wrap(x,kt,212)}while((kl.length>2||kl.some(q=>x.measureText(q).width>212))&&(kf-=2)>20);kl.forEach((q,i)=>T(q,24,164-(kl.length-1-i)*(kf+2),'700 '+kf+'px '+B,ink));
   T(puan(r),366,164,'700 92px '+K,ink,'right');
   x.save();x.translate(24,206);x.scale(124/240,124/240);x.translate(-30,-42);x.lineWidth=1.5;x.strokeStyle='#7C90A4';
   const g=(d,q)=>{const P=new Path2D(d);x.fillStyle=q==null?'#D5DEE7':RENK[p[q]||0]||'#FFF';x.fill(P);x.stroke(P)};
@@ -1573,11 +1611,11 @@ function updSett(){
   const u=S.user;if(!u)return;
   $('s-name').textContent=u.name||(u.isGuest?t('guest'):u.email||'');$('s-email').textContent=u.isGuest?t('guest-s'):(u.name?u.email:'');
   $('s-pst').textContent=S.balKnown?num(credits()):'–';$('s-ai-st').textContent=t(aiConsentOn()?'on':'off');$('s-ver').textContent=CFG.VERSION;
-  $('s-up-btn').hidden=!u.isGuest;$('s-up-btn').textContent=t(S.freeTotal===1?'s-up1':'s-up');$('s-pwd-btn').hidden=u.isGuest;
+  $('s-dlt').textContent=t(canFile()?'s-dl':'s-dlc');$('s-up-btn').hidden=!u.isGuest;$('s-up-btn').textContent=t(S.freeTotal===1?'s-up1':'s-up');$('s-pwd-btn').hidden=u.isGuest;
 }
 function openInvite(){openM('m-invite')}
-function invWA(){openExt('https://wa.me/?text='+encodeURIComponent('OtoSkor\n'+t('inv-x')+'\n'+storeUrl().replace('market://details','https://play.google.com/store/apps/details')))}
-async function cpyInv(){toast(t(await copyText(storeUrl().replace('market://details','https://play.google.com/store/apps/details'))?'copy-ok':'copy-fail'))}
+function invWA(){openExt('https://wa.me/?text='+encodeURIComponent('OtoSkor\n'+t('inv-x')+'\n'+shareUrl()))}
+async function cpyInv(){toast(t(await copyText(shareUrl())?'copy-ok':'copy-fail'))}
 function openFAQ(){$('faq-body').innerHTML=(FAQ[S.lang]||FAQ.tr).map(x=>'<details><summary>'+esc(x.q)+ICO(I_CHEV,18)+'</summary><div class="sm">'+mailFix(esc(x.a))+'</div></details>').join('');openM('m-faq')}
 function openAbout(){$('about-t').textContent='OtoSkor AI '+CFG.VERSION;$('about-body').innerHTML=mailFix(ABOUT[S.lang]||ABOUT.tr);openM('m-about')}
 function openLegal(k){const x=LEGAL[k][S.lang]||LEGAL[k].tr;$('legal-t').textContent=x.t;$('legb').innerHTML=mailFix(x.b);openM('m-legal')}
@@ -1586,13 +1624,14 @@ function openLegal(k){const x=LEGAL[k][S.lang]||LEGAL[k].tr;$('legal-t').textCon
 function netUpd(){$('offb').classList.toggle('on',navigator.onLine===false)}
 window.addEventListener('online',()=>{netUpd();if(!fb.ready)location.reload();else syncMe()});
 window.addEventListener('offline',netUpd);
-document.addEventListener('visibilitychange',async()=>{if(document.hidden){S.wasHidden=true;return}if(S.user&&!S.busy.run&&!S.busy.ad){if(await syncMe())resumeJob()}});
+document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;if(S.user&&!S.busy.run&&!S.busy.ad){if(await syncMe())resumeJob()}});
 
 /* ---------- Başlat ---------- */
 (async function boot(){
   lsKeys(k=>!k.startsWith(LS)&&/^(u:|sess$|prof:|prem:|ctr:|wl:|hist:)/.test(k)).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}}); // çok eski sürüm kalıntıları
   S.lang=lsGet('lang')==='en'?'en':'tr';
   const d=lsGet('draft'),c=lsGet('cmpd');if(d&&d.s&&d.el&&d.parts)S.d=Object.assign(newDraft(),d);if(Array.isArray(c)&&c.length===2)S.cmp=c;
+  document.querySelectorAll('.gal').forEach(e=>{e.hidden=!droid()});
   applyLang();setTheme();trapInit();netUpd();loadSupport();
   const A=plug('App');if(A&&A.addListener)try{A.addListener('backButton',()=>handleBack(true))}catch(e){}
   if(/^https?:$/.test(location.protocol)&&!isNative()){

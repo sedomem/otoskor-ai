@@ -215,11 +215,11 @@
 
     // Satın alma tavsiyesi puandan ayrıdır: iyi araç + aşırı fiyat = uygun değil.
     var tavsiye = 'yetersiz';
-    if (durum !== 'yetersiz') {
-      if (agir) tavsiye = 'uzak-dur';
-      else if (S.fiyat != null && S.fiyat < 3) tavsiye = 'fiyat-yuksek';
+    if (agir) tavsiye = 'uzak-dur'; // puan çıkmasa da ağır hasar kararı bellidir
+    else if (durum !== 'yetersiz') {
+      if (S.fiyat != null && S.fiyat < 3) tavsiye = 'fiyat-yuksek';
       else if (yuksek || nc.celiski.length || ham < 5) tavsiye = 'dikkat';
-      else tavsiye = ham >= 7.5 && durum === 'tam' ? 'uygun' : 'incele';
+      else tavsiye = r1(ham) >= 7.5 && risk !== 'orta' ? 'uygun' : 'incele';
     }
     var kimlik = ['engine', 'fuel', 'trans', 'km'].filter(function (k) { return car[k]; }).length / 4;
     var g = { kapsam: kaps, piyasa: m ? m.guven : 0, kimlik: Math.round(kimlik * 100), tutarlilik: nc.celiski.length ? 0 : 100 };
