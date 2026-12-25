@@ -24,7 +24,7 @@ th{color:var(--mu);font-size:13px;font-weight:600}tr:last-child td{border:0}td.n
 <form id="giris" hidden><label>E-posta<input id="ep" type="email" autocomplete="username" required></label><label>Şifre<input id="sf" type="password" autocomplete="current-password" required></label><button class="p">Giriş yap</button></form>
 <p id="msg" role="status">Yükleniyor</p>
 <section id="panel" hidden>
-<dl><div><dt>Kullanıcı</dt><dd id="k1">0</dd></div><div><dt>Üye</dt><dd id="k2">0</dd></div><div><dt>Misafir</dt><dd id="k3">0</dd></div><div><dt>Bugün analiz yapan</dt><dd id="k4">0</dd></div><div><dt>Bugün izlenen reklam</dt><dd id="k5">0</dd></div><div><dt>Google onayı olmayan</dt><dd id="k6">0</dd></div></dl>
+<dl><div><dt>Kullanıcı</dt><dd id="k1">0</dd></div><div><dt>E-postası görünen üye</dt><dd id="k2">0</dd></div><div><dt>Misafir ya da bilinmiyor</dt><dd id="k3">0</dd></div><div><dt>Bugün analiz yapan</dt><dd id="k4">0</dd></div><div><dt>Bugün izlenen reklam</dt><dd id="k5">0</dd></div><div><dt>Google onayı olmayan</dt><dd id="k6">0</dd></div></dl>
 <label>Kullanıcı ara<input id="ara" type="search" placeholder="E-posta ya da kimlik"></label>
 <div class="t"><table><thead><tr><th>Kullanıcı</th><th>Kayıt</th><th>Son analiz</th><th>Kalan hak</th><th>Bugün reklam</th><th>Hak ver</th></tr></thead><tbody id="kul"></tbody></table></div>
 <p class="m">Üyenin e-postası, uygulamayı bir kez açtıktan sonra görünür. Liste birkaç dakika gecikebilir.</p>
@@ -45,9 +45,9 @@ async function hepsi(p,k){let out=[],c='';for(let i=0;i<20;i++){const d=await ap
 function ciz(){
   const q=$('ara').value.trim().toLocaleLowerCase('tr'),L=users.filter(u=>!q||(u.email||'').toLowerCase().includes(q)||u.uid.toLowerCase().includes(q)).slice(0,200);
   $('kul').replaceChildren(...L.map(u=>{
-    const tr=el('tr'),k=el('td',u.email||'Misafir');k.append(el('div',u.uid,'m'));
+    const tr=el('tr'),k=el('td',u.email||'Misafir ya da bilinmiyor');k.append(el('div',u.uid,'m'));
     const h=el('td',u.trial+u.paid,'n'),b=el('button','5 hak ver');
-    b.onclick=async()=>{b.disabled=true;try{const d=await api('/v1/admin/grant',{uid:u.uid,amount:5});u.trial=d.balance.trial;u.paid=d.balance.paid;h.textContent=u.trial+u.paid;say((u.email||'Misafir')+' hesabına 5 hak verildi.','ok')}catch(e){say(e.message,'bad')}b.disabled=false};
+    b.onclick=async()=>{b.disabled=true;try{const d=await api('/v1/admin/grant',{uid:u.uid,amount:5});u.trial=d.balance.trial;u.paid=d.balance.paid;h.textContent=u.trial+u.paid;say((u.email||'Misafir ya da bilinmiyor')+' hesabına 5 hak verildi.','ok')}catch(e){say(e.message,'bad')}b.disabled=false};
     const s=el('td');s.append(b);tr.append(k,el('td',gun(u.created)),el('td',an(u.lastAi)),h,el('td',u.adsToday+(u.adsUnverified?' ('+u.adsUnverified+' onaysız)':''),'n'+(u.adsUnverified?' w':'')),s);return tr}));
   if(!L.length){const tr=el('tr'),d=el('td','Kullanıcı bulunamadı.');d.colSpan=6;tr.append(d);$('kul').append(tr)}
 }
