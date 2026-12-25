@@ -330,6 +330,7 @@
     });
     return n;
   }
+
   function kacSurum(V, d) {
     var k = {}; uyanlar(V, d).forEach(function (r) { k[r.marka + '|' + r.seri + '|' + r.model] = 1; });
     return Object.keys(k).length;
@@ -344,7 +345,7 @@
   }
   // [ad, yakıt]: motor adı yakıtı da belirler; belirlemiyorsa boş
   var MOTOR = ('BlueHDi:D,e-HDi:D,HDi:D,PureTech:B,Blue dCi:D,dCi:D,TCe:B,SCe:B,E-Tech:,TFSI:B,eTSI:,TSI:B,TDI:D,FSI:B,MPI:B,CRDi:D,T-GDI:B,GDI:B,Multijet:D,T-Jet:B,E-Torq:B,FireFly:B,Fire:B,' +
-    'EcoBoost:B,EcoBlue:D,TDCi:D,Ti-VCT:B,Duratec:B,CDTI:D,ECOTEC:B,D-4D:D,VVT-i:B,Valvematic:B,Hybrid:H,Hibrit:H,VTi:B,THP:B,JTD:D,DIG-T:B,i-VTEC:B,VTEC:B,i-DTEC:D,CDI:D,SkyActiv-G:B,SkyActiv-D:D,CVVT:B,ECO-G:')
+    'EcoBoost:B,EcoBlue:D,TDCi:D,Ti-VCT:B,Duratec:B,CDTI:D,ECOTEC:B,D-4D:D,VVT-i:B,Valvematic:B,Hybrid:H,Hibrit:H,VTi:B,THP:B,JTD:D,DIG-T:B,i-VTEC:B,VTEC:B,i-DTEC:D,DTEC:D,CDI:D,SkyActiv-G:B,SkyActiv-D:D,CVVT:B,ECO-G:')
     .split(',').map(function (m) {
       m = m.split(':');
       return { ad: m[0], yakit: { D: 'Dizel', B: 'Benzin', H: 'Hibrit' }[m[1]] || '', re: new RegExp('(^|[^a-z0-9])' + fold(m[0]).replace(/[- ]/g, '[-. ]?') + '(?![a-z0-9])') };
@@ -357,7 +358,7 @@
     var m = motorBul(fold(k));
     if (m) { y = m.re.exec(fold(k)); ad = m.ad; k = k.slice(0, y.index) + ' ' + k.slice(y.index + y[0].length); }
     else if (!l && (y = /^\s*([a-z]{0,3} ?\d{2,3} ?[a-z]{0,2})(?![a-z0-9])/i.exec(k))) { ad = y[1].trim(); k = k.slice(y[0].length); } // 320i, C 180
-    return { ad: [hacim, ad].filter(Boolean).join(' '), donanim: k.replace(/\s+/g, ' ').trim() };
+    return { ad: [hacim, ad].filter(Boolean).join(' '), donanim: k.replace(/\s+/g, ' ').trim().replace(/^i(?=\s|$)\s*/, '') }; // "1.6i VTEC": i harfi donanım değil
   }
   var YAKIT_KOD = { Benzin: 'benzin', Dizel: 'dizel', Hibrit: 'hibrit', Elektrik: 'elektrik' }; YAKIT_KOD[LPG] = 'lpg';
   var VITES_KOD = { 'Düz': 'manuel', Otomatik: 'otomatik' };
@@ -491,7 +492,7 @@
     // Seri: en uzun eşleşme ("Egea Cross" > "Egea"); sayısal adlar ("500", "208") fiyat/km sayılmaz
     var seriBul = function (mk) {
       var r = null;
-      S[mk].forEach(function (x) {
+      (S[mk] || []).forEach(function (x) {
         var w = norm(x), l = hepsi(' ' + w.replace(/\./g, '\\.') + '(?= )', n).filter(function (q) {
           var s = n.slice(q.index + q[0].length);
           return (w.length > 1 || n.slice(0, q.index).endsWith(' ' + norm(mk))) && !(/^\d+$/.test(w) && /^ (?:tl|km|bin|lira|hp|cc|model)\b/.test(s));
@@ -507,9 +508,16 @@
       m = norm(b) === 'bmw' ? /(?:^|[^\d.,])([1-8])[. ]?([1-5]\d)\s?((?:i|d|xi|xd|e|ed)\b)?(?![\d.]|\s*(?:km|tl|bin|hp|bg|cc))/.exec(t) : /\b([abces])\s?([1-4]\d0)\s?((?:d|cdi|e)\b)?/.exec(t);
       if (m) {
         sinif = (norm(b) === 'bmw' ? m[1] + m[2] : m[1].toUpperCase() + ' ' + m[2]) + (m[3] || '');
-        sr = { ad: S[b].filter(function (x) { return norm(x).split(' ')[0] === m[1]; })[0] || m[1].toUpperCase() + ' Serisi' };
+        sr = { ad: (S[b] || []).filter(function (x) { return norm(x).split(' ')[0] === m[1]; })[0] || m[1].toUpperCase() + ' Serisi' };
       }
     }
+    // Etiketli ama sözlükte olmayan ad ("Marka: Ssangyong", "Seri: Korando") yazıldığı gibi alınır
+    var es = et('seri'), yaz = function (x) { return ham.substr(x.index + x[0].length - x[1].length, x[1].length).trim().slice(0, 40); };
+    if (!b && em && /[a-z]/.test(em[1])) b = yaz(em);
+    if (b && !sr && es && /[a-z0-9]/.test(es[1])) sr = { ad: yaz(es) };
+    // Mercedes "Seri: E / Model: 200 Kompressor": tek harfli sınıf "E Serisi", model "E 200 Kompressor" olur
+    var harf = sr && es && norm(b).indexOf('mercedes') === 0 && /^[abcegsvx]$/.test(es[1].trim()) ? es[1].trim().toUpperCase() : '';
+    if (harf) sr = { ad: (S[b] || []).filter(function (x) { return norm(x).split(' ')[0] === harf.toLowerCase(); })[0] || harf + ' Serisi' };
     if (b) o.s.marka = b; if (sr) o.s.seri = sr.ad;
     // Sayılar
     var y = yilBul(t, buYil, b); if (y) o.s.yil = y;
@@ -541,7 +549,7 @@
     });
     m = /(?:^|\n) *model *[:=]? *\n? *(?!yil)([^\n]{2,40})/.exec(t);
     if (en) o.s.model = en.ad;
-    else if (m && em && /[a-z]/.test(m[1])) { o.s.model = ham.substr(m.index + m[0].length - m[1].length, m[1].length).trim(); o.el.model = true; }
+    else if (m && em && /[a-z]/.test(m[1])) { o.s.model = ham.substr(m.index + m[0].length - m[1].length, m[1].length).trim(); if (harf && /^\d/.test(o.s.model)) o.s.model = harf + ' ' + o.s.model; o.el.model = true; }
     else if (sinif || o.motor) { o.s.model = sinif || o.motor; o.el.model = true; }
     // Listede olmayan ya da listeyle çelişen değer, ilanda yazdığı gibi korunur
     if (V.length) {

@@ -62,3 +62,14 @@ test('sürüm dosyası olmadan da çalışır', () => {
   A.equal(r.s.marka, 'Peugeot'); A.equal(r.s.seri, '208'); A.equal(r.s.model, '1.2 PureTech'); A.equal(r.km, '90000');
 });
 test('boş, bozuk ve çok uzun metin hata vermez', () => { for (const x of ['', null, undefined, '\u0000', '((([', 'x'.repeat(50000), '1.'.repeat(4000), 'boyalı '.repeat(900), ('sağ ön '.repeat(1200))]) { const t = Date.now(); E.parseListing(x, V, NOW); A.ok(Date.now() - t < 1500); } });
+test('sunucudan gelen ilan alanları ve ekran görüntüsü metni okunur', () => {
+  let r = E.parseListing('Marka: Honda\nSeri: Civic\nModel: 1.6i VTEC Executive\nYıl: 2019\nKilometre: 105.000 km\nVites tipi: Otomatik\nYakıt tipi: Benzin\nKasa tipi: Sedan\nMotor hacmi: 1401 - 1600 cm3\nMotor gücü: 101 - 125 HP\nFiyat: 1559000 TL', V, NOW);
+  A.deepEqual([r.s.marka, r.s.seri, r.s.model, r.s.yil, r.km, r.fiyat, r.s.vites, r.s.yakit, r.s.kasa], ['Honda', 'Civic', '1.6i VTEC Executive', '2019', '105000', '1559000', 'Otomatik', 'Benzin', 'Sedan']);
+  const c = E.toCar(V, r, NOW); A.deepEqual([c.engine, c.trim], ['1.6 i-VTEC', 'Executive']);
+  r = E.parseListing('Marka: SsangYong\nSeri: Korando\nModel: 2.0 D Premium\nYıl: 2013', V, NOW); A.deepEqual([r.s.marka, r.s.seri, r.s.yil], ['SsangYong', 'Korando', '2013']);
+});
+
+test('Mercedes ilanı: "Seri: E / Model: 200 Kompressor" E Serisi ve E 200 olarak okunur', () => {
+  const r = E.parseListing('Marka: Mercedes - Benz\nSeri: E\nModel: 200 Kompressor Avantgarde\nYıl: 2001\nKilometre: 445.000 km\nVites tipi: Otomatik\nYakıt tipi: LPG & benzin\nFiyat: 645000 TL', V, NOW);
+  A.equal(r.s.seri, 'E Serisi'); A.equal(r.s.model, 'E 200 Kompressor Avantgarde'); A.equal(r.s.yil, '2001'); A.equal(r.km, '445000'); A.equal(r.fiyat, '645000');
+});

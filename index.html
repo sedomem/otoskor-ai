@@ -228,6 +228,7 @@ details>summary svg{transition:transform .2s;color:var(--mu)}details[open]>summa
 
   <main class="scr" id="scr-ilan"><div class="body stk" style="gap:14px"><div class="top" style="margin-bottom:-8px"><button class="ib" onclick="back()" data-al="back"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button></div>
     <h1 data-i="il-h"></h1><textarea class="inp" id="il-t" rows="5" maxlength="8000" data-ph="il-ph" data-al="il-h" oninput="ilanInput()"></textarea>
+    <button class="bo" onclick="pickFile($('ssfi'))" data-i="il-shot"></button><input type="file" id="ssfi" accept="image/*" hidden onchange="shotPicked(this)">
     <p class="xs" data-i="il-note"></p><div id="il-body"></div></div>
     <div class="foot"><div class="err" id="ilerr" role="alert"></div><button class="bp" id="il-go" onclick="doAnalyze()"></button><button class="lnk c" onclick="ilanEdit()" data-i="il-edit"></button></div></main>
 
@@ -282,10 +283,6 @@ details>summary svg{transition:transform .2s;color:var(--mu)}details[open]>summa
 <div class="mbg" id="m-confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-t"><div class="modal"><button class="ib mcl" onclick="closeM('m-confirm')" data-al="close"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="mt" id="confirm-t"></div>
 <div class="ms" id="cf-msg"></div><button class="bp" id="cf-ok"></button><button class="bo" onclick="closeM('m-confirm')" data-i="cancel"></button>
-</div></div>
-<div class="mbg" id="m-need" role="dialog" aria-modal="true" aria-labelledby="need-t"><div class="modal"><button class="ib mcl" onclick="closeM('m-need')" data-al="close"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <div class="mt" id="need-t" data-i="nd-t"></div>
-<div class="ms" id="nd-m"></div><button class="bp" onclick="needFill()" data-i="nd-go"></button><button class="bo" onclick="needSkip()" data-i="nd-skip"></button>
 </div></div>
 <div class="mbg" id="m-gate" role="dialog" aria-modal="true" aria-labelledby="gate-t"><div class="modal"><button class="ib mcl" onclick="closeM('m-gate')" data-al="close"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="mt" id="gate-t" data-i="gt-t"></div>
@@ -359,15 +356,15 @@ const TXT={
  'cons-pre':['','I have read and accept the '],'cons-priv':['Gizlilik Politikası','Privacy Policy'],'cons-terms':['Kullanım Şartları','Terms of Use'],'cons-and':['ve','and'],'cons-riza':['Açık Rıza','Consent'],'cons-post':['metinlerini okudum, kabul ediyorum.','text.'],
  'cr-free':['1 ücretsiz analiz','1 free analysis'],'cr-num':['{n} analiz hakkı','{n} credits'],'cr-one':['1 analiz hakkı','1 credit'],'cr-ad':['Reklamla analiz','Analysis with an ad'],'cr-zero':['Hakkın bitti','No credits left'],'s-credits':['Analiz hakkın','Your credits'],
  'cr-m':['Misafirken 1, hesap açınca toplam 2 analiz ücretsiz. Sonra her analizden önce kısa bir reklam izlersin, analiz kendiliğinden başlar. Kıyas ve hasar analizi de 1 hak kullanır. Ücret yok.','Guests get 1 free analysis, accounts get 2 in total. After that you watch a short ad before each analysis and it starts by itself. Comparisons and damage checks also use 1 credit. No payment.'],
- 'h-h':['Hangi araca bakıyorsun?','Which car are you looking at?'],'h-cam':['Fotoğrafını çek','Take a photo'],'h-cam2':['Aracın başındaysan en hızlısı','Fastest when you are at the car'],'h-gal':['Galeriden seç','Choose from gallery'],'h-sec':['Aracı seç','Pick the car'],'h-sec2':['Marka, seri, model, yıl, motor','Make, series, model, year, engine'],'h-ilan':['İlan metnini yapıştır','Paste the listing text'],'h-ilan2':['Bilgileri biz ayıralım','We sort out the details'],
+ 'h-h':['Hangi araca bakıyorsun?','Which car are you looking at?'],'h-cam':['Fotoğrafını çek','Take a photo'],'h-cam2':['Aracın başındaysan en hızlısı','Fastest when you are at the car'],'h-gal':['Galeriden seç','Choose from gallery'],'h-sec':['Aracı seç','Pick the car'],'h-sec2':['Marka, seri, model, yıl, motor','Make, series, model, year, engine'],'h-ilan':['İlanı yapıştır','Paste a listing'],'h-ilan2':['Link, metin ya da ekran görüntüsü','Link, text or screenshot'],
  'rs-h':['Yarım kalan analiz','Unfinished analysis'],'rs-go':['Devam et','Continue'],
  'nav-home':['Analiz','Analyze'],'nav-photo':['Fotoğraf','Photo'],'nav-cmp':['Kıyas','Compare'],'nav-hist':['Garaj','Garage'],'nav-sett':['Ayarlar','Settings'],
  'tn-load':['Araç tanınıyor','Identifying the car'],'tn-h':['Bu araç mı?','Is this the car?'],'tn-yes':['Evet','Yes'],'tn-no':['Hayır, kendim seçeyim','No, I will pick it'],'tn-cant':['Fotoğraftan anlaşılmaz','A photo cannot tell'],'tn-cant2':['Motor, vites, tam yıl ve kilometre. Bunları bir sonraki adımda sen seçeceksin.','Engine, gearbox, exact year and mileage. You pick these in the next step.'],'tn-go':['Motor ve vitesi seç','Pick engine and gearbox'],'tn-none':['Aracı tanıyamadık','We could not identify the car'],'tn-none2':['Aracın önü ya da arkası net görünsün. İstersen kendin seç.','Make sure the front or rear is clearly visible, or pick the car yourself.'],'tn-again':['Yeniden çek','Take another photo'],'tn-low':['Emin değiliz, kontrol et','We are not sure, please check'],
- 'sec-h':['Aracı seç','Pick the car'],'sec-h1':['1. aracı seç','Pick car 1'],'sec-h2':['2. aracı seç','Pick car 2'],'sec-clear':['Temizle','Clear'],'sec-pick':['Seç','Pick'],'sec-type':['Yaz','Type'],'sec-next':['Kaportaya geç','Continue to bodywork'],'sec-find':['Ara ya da yaz','Search or type'],'sec-add':['“{x}” olarak ekle','Add “{x}”'],'sec-more':['{n} seçenek daha var, yazarak ara','{n} more, type to search'],
- 'sum-one':['Tek sürüm kaldı','One version left'],'sum-n':['{n} sürüm uyuyor, seçtikçe azalır','{n} versions match, keep picking'],'sum-out':['Bu araç listemizde yok, yazdıklarınla devam edebilirsin','Not in our list; you can continue with what you typed'],'sum-0':['Marka, seri ve yılı seç','Pick make, series and year'],
+ 'sec-h':['Aracı seç','Pick the car'],'sec-h1':['1. aracı seç','Pick car 1'],'sec-h2':['2. aracı seç','Pick car 2'],'sec-clear':['Temizle','Clear'],'sec-pick':['Seç','Pick'],'sec-type':['İsteğe bağlı','Optional'],'sec-next':['Kaportaya geç','Continue to bodywork'],'sec-find':['Ara ya da yaz','Search or type'],'sec-add':['“{x}” olarak ekle','Add “{x}”'],'sec-more':['{n} seçenek daha var, yazarak ara','{n} more, type to search'],
+ 'sum-ok':['Bu kadarı yeter. Eklediğin her bilgi sonucu ayrıntılandırır.','This is enough. Every detail you add makes the result more precise.'],'sum-0':['Marka ve seriyi seç, gerisi isteğe bağlı','Pick the make and series, the rest is optional'],'md-load':['Güncel modeller getiriliyor','Loading current models'],
  'a-marka':['Marka','Make'],'a-seri':['Seri','Series'],'a-model':['Model','Model'],'a-yil':['Yıl','Year'],'a-km':['Kilometre','Mileage'],'a-vites':['Vites tipi','Gearbox'],'a-yakit':['Yakıt tipi','Fuel'],'a-kasa':['Kasa tipi','Body type'],'a-hacim':['Motor hacmi','Engine size'],'a-guc':['Motor gücü','Power'],'a-fiyat':['İstenen fiyat','Asking price'],'a-kaporta':['Kaporta','Bodywork'],
  'v-Düz':['Düz','Manual'],'v-Otomatik':['Otomatik','Automatic'],'v-Benzin':['Benzin','Petrol'],'v-Dizel':['Dizel','Diesel'],'v-Hibrit':['Hibrit','Hybrid'],'v-Elektrik':['Elektrik','Electric'],'v-LPG & benzin':['LPG & benzin','LPG & petrol'],
- 'il-h':['İlan metnini yapıştır','Paste the listing text'],'il-ph':['İlandaki açıklamayı ve bilgileri kopyalayıp buraya yapıştır','Copy the description and details from the listing and paste them here'],'il-note':['Metin telefonunda okunur, hak harcamaz.','The text is read on your phone and uses no credit.'],'il-found':['Bulduklarımız','What we found'],'il-no':['Bulunamadı','Not found'],'il-edit':['Bilgileri elle gir','Enter details by hand'],'il-need':['Marka, seri ve yıl gerekli. Bulunamayanı dokunup seç.','Make, series and year are required. Tap the missing ones.'],'il-part':['Bir parçanın yeri anlaşılamadı, şemada işaretle.','One panel could not be placed; mark it on the diagram.'],
+ 'il-h':['İlanı yapıştır','Paste the listing'],'il-ph':['İlanın linkini ya da metnini buraya yapıştır','Paste the listing link or text here'],'il-note':['Bilgileri doldurmak hak harcamaz.','Filling in the details uses no credit.'],'il-shot':['İlanın ekran görüntüsünü ekle','Add a screenshot of the listing'],'il-load':['İlan okunuyor','Reading the listing'],'il-link':['Bu link açılamadı. İlanın ekran görüntüsünü ekle ya da metnini yapıştır.','This link could not be opened. Add a screenshot of the listing or paste its text.'],'il-found':['Bulduklarımız','What we found'],'il-no':['Bulunamadı','Not found'],'il-edit':['Bilgileri elle gir','Enter details by hand'],'il-need':['Marka ve seriyi dokunup seç, gerisi isteğe bağlı.','Tap to pick the make and series, the rest is optional.'],'il-part':['Bir parçanın yeri anlaşılamadı, şemada işaretle.','One panel could not be placed; mark it on the diagram.'],
  'kp-h':['Boyalı ve değişen parçalar','Repainted and replaced panels'],'kp-sub':['Parçaya bir dokunuş boyalı, iki dokunuş değişen.','Tap once for repainted, twice for replaced.'],'kp-b':['B: Boyalı','B: Repainted'],'kp-d':['D: Değişen','D: Replaced'],'kp-clean':['Hepsi orijinal','All original'],'kp-unk':['Bilmiyorum','Not sure'],'kp-heavy':['Ağır hasar kaydı var','Severe damage record'],'kp-hv':['Ağır hasarlı','Severe damage'],'kp-n':['{a} boyalı, {b} değişen parça','{a} repainted, {b} replaced'],'kp-none':['Bilgi yok, hasarsız sayılmaz','No information; not counted as clean'],
  'kp-short':['{a} boya, {b} değişen','{a} paint, {b} replaced'],'kp-svg':['Aracın açılmış kaporta şeması','Unfolded body diagram of the car'],
  'p-0':['orijinal','original'],'p-1':['boyalı','repainted'],'p-2':['değişen','replaced'],
@@ -377,13 +374,13 @@ const TXT={
  'w-an':['Araç inceleniyor','Checking the car'],'w-cmp':['Araçlar karşılaştırılıyor','Comparing the cars'],'w-dam':['Hasar inceleniyor','Checking the damage'],'w-ai':['Güncel ilanlar ve bilinen sorunlar taranıyor. Bir dakika sürebilir.','Scanning current listings and known issues. This can take a minute.'],'w-ad':['Reklam yükleniyor','Loading the ad'],'w-ad2':['Sonuna kadar izlersen analiz kendiliğinden başlar.','Watch to the end and the analysis starts by itself.'],'w-claim':['Reklam onaylanıyor','Confirming the ad'],'w-claim2':['Birkaç saniye sürer, uygulamayı kapatma.','This takes a few seconds, keep the app open.'],
  'gt-t':['Ücretsiz hakkın bitti','You have used your free credit'],'gt-m':['Devam etmek için birini seç. Ödeme yok.','Choose how to continue. No payment.'],'gt-m-web':['Reklam izleyerek analiz yalnızca telefon uygulamasında çalışır.','Watching an ad for an analysis works only in the phone app.'],'gt-ad':['Reklam izle ve devam et','Watch an ad and continue'],'gt-ad-an':['Reklam izle ve analiz et','Watch ad and analyze'],'gt-login':['Giriş yap, 1 ücretsiz analiz daha','Sign in, get 1 more free analysis'],'gt-login0':['Giriş yap','Sign in'],'gt-store':['Telefon uygulamasını aç','Get the phone app'],
  'ad-fail':['Reklam şu an yüklenemedi, hak eklenmedi. Biraz sonra tekrar dene.','The ad could not load, no credit was added. Try again shortly.'],'ad-cancel':['Reklam sonuna kadar izlenmedi, hak eklenmedi.','The ad was not watched to the end, no credit was added.'],'ad-late':['Reklam onayı gecikti. İzlediğin reklam kaybolmadı, tekrar denediğinde önce o sorulur. İstersen yeni reklam da izleyebilirsin.','Confirmation is delayed. Your watched ad is kept; retrying checks it first. You can also watch a new ad.'],'ad-ready':['Hakkın hazır. Fotoğrafları yeniden ekleyip devam et.','Your credit is ready. Add the photos again to continue.'],
- 'nd-t':['Puan için istenen fiyat ve kilometre gerekli','A score needs the asking price and mileage'],'nd-m':['Eksik: {x}. Puansız devam edersen piyasa tahmini ve bilinen sorunlar gelir, puan verilmez.','Missing: {x}. Without it you still get the market estimate and known issues, but no score.'],'nd-go':['Eksik bilgiyi gir','Add the missing details'],'nd-skip':['Puansız devam et','Continue without a score'],
+ 'ek-t':['Puanı da gör','See the score too'],'ek-m':['Bildiğini yaz, puan burada hesaplanır. Hak harcamaz.','Enter what you know and the score is calculated here. It uses no credit.'],'ek-go':['Puanı hesapla','Calculate the score'],'ek-no':['Puan için kaporta durumunu ya da kilometreyi de ekle.','Add the bodywork condition or mileage to get a score.'],
  'fl-ad':['Yeni reklam izle','Watch a new ad'],'fl-t':['Olmadı','That did not work'],
  'ac-t':['Verilerin yapay zekâ hizmetlerine gönderilecek','Your data will be sent to AI services'],'ac-m':['Analiz için girdiğin araç bilgileri ve fotoğraflar Google (Gemini) ve Cloudflare yapay zekâ hizmetlerine, yedek olarak yapılandırıldıysa Anthropic’e gönderilir. Google, ücretsiz hizmette gönderilen içeriği ürünlerini geliştirmek için de kullanabilir ve inceleyebilir. Plaka, yüz, belge ya da başka kişisel bilgi gönderme. Onayını istediğin zaman Ayarlar’dan geri alabilirsin.','The vehicle details and photos you enter are sent to the AI services of Google (Gemini) and Cloudflare, and to Anthropic as a fallback if configured. In its free service Google may also use and review submitted content to improve its products. Do not send plates, faces, documents or other personal information. You can withdraw consent anytime in Settings.'],'ac-yes':['Kabul ediyorum','I agree'],
  'ac-revoke-t':['Onay geri alınsın mı?','Withdraw consent?'],'ac-revoke-m':['Analiz yapabilmek için tekrar onay vermen gerekir.','You must consent again before running an analysis.'],'ac-revoke-b':['Geri al','Withdraw'],'ac-revoked':['Onay geri alındı','Consent withdrawn'],
  'err-photo':['En az 1 fotoğraf ekle.','Add at least 1 photo.'],'err-cmp':['İki aracı da seç.','Pick both cars.'],'err-same':['İki farklı araç seç.','Pick two different cars.'],
- 't-uygun':['İyi görünüyor, ekspertizle doğrula','Looks good, confirm with an inspection'],'t-incele':['Ekspertizle incele','Inspect first'],'t-dikkat':['Dikkatli ol','Be careful'],'t-fiyat-yuksek':['Fiyat yüksek','Overpriced'],'t-uzak-dur':['Önerilmez','Not recommended'],'t-yetersiz':['Bilgi yetersiz','Not enough data'],
- 'a2-uygun':['Yine de ekspertizsiz alma.','Still, get it inspected.'],'a2-incele':['Ekspertizden geçerse alınabilir.','Fine if it passes inspection.'],'a2-dikkat':['Pazarlıksız alma.','Do not buy without negotiating.'],'a2-dikkat0':['Kontrol ettirmeden alma.','Do not buy without a check.'],'a2-fiyat-yuksek':['Bu fiyata alma.','Not at this price.'],'a2-uzak-dur':['Hasar kaydı ağır.','The damage record is severe.'],'a2-yetersiz':['Puan için veri yetmedi.','Too little data for a score.'],
+ 't-uygun':['İyi görünüyor, ekspertizle doğrula','Looks good, confirm with an inspection'],'t-incele':['Ekspertizle incele','Inspect first'],'t-dikkat':['Dikkatli ol','Be careful'],'t-fiyat-yuksek':['Fiyat yüksek','Overpriced'],'t-uzak-dur':['Önerilmez','Not recommended'],'t-yetersiz':['Piyasa bilgisi hazır','Market info is ready'],
+ 'a2-uygun':['Yine de ekspertizsiz alma.','Still, get it inspected.'],'a2-incele':['Ekspertizden geçerse alınabilir.','Fine if it passes inspection.'],'a2-dikkat':['Pazarlıksız alma.','Do not buy without negotiating.'],'a2-dikkat0':['Kontrol ettirmeden alma.','Do not buy without a check.'],'a2-fiyat-yuksek':['Bu fiyata alma.','Not at this price.'],'a2-uzak-dur':['Hasar kaydı ağır.','The damage record is severe.'],'a2-yetersiz':['Girdiğin bilgiye göre hazırlandı.','Based on the details you entered.'],
  'score-g':['Alınır','Good buy'],'score-y':['Düşünülebilir','Consider'],'score-r':['Riskli','Risky'],
  'r-why':['Neden?','Why?'],'r-src':['Kaynak: {x}','Source: {x}'],'r-price':['Kaça alınır?','What is a fair price?'],'r-mk':['{km} km için, {n} güncel ilandan. {d}','For {km} km, from {n} current listings. {d}'],'r-mk0':['{n} güncel ilandan. {d}','From {n} current listings. {d}'],'r-few':['Yalnızca {n} ilan bulundu, fikir verir ama puana katılmadı.','Only {n} listings found; indicative, not used in the score.'],'r-none':['Bu araç için yeterli güncel ilan bulamadık, bu yüzden fiyat uydurmuyoruz.','We did not find enough current listings, so we do not make up a price.'],'r-ask':['İstenen','Asking'],'r-fair':['Adil aralık','Fair range'],'r-scale':['İstenen {p}, adil aralık {a} ile {b}','Asking {p}, fair range {a} to {b}'],
  'mkt-note':['Piyasa ortalaması alınmıştır, %100 doğru değildir. Mutlaka araştırın.','This is a market average and is not 100% accurate. Always do your own research.'],
@@ -433,7 +430,7 @@ const FAQ={tr:[
  {q:'Hasar analizi ne kadar doğru?',a:'Fotoğraf kalitesine bağlıdır ve yalnızca tahmindir. Kesin maliyet için yetkili servis/ekspertiz gerekir.'},
  {q:'Verilerim nereye gidiyor?',a:'Analiz verilerin, onayınla, AI hizmetlerine (Google Gemini, Cloudflare Workers AI, yapılandırıldıysa Anthropic) iletilir. İlan metni telefonunda okunur, gönderilmez. Garajın yalnızca bu telefonda saklanır. Ayrıntılar Gizlilik Politikası\'nda.'},
  {q:'Hesabımı nasıl silerim?',a:'Ayarlar, Profil, Hesabı Sil. Ayrıca Ayarlar’daki hesap silme sayfasını kullanabilirsin.'},
- {q:'Reklam izledim ama analiz başlamadı',a:'Onay birkaç saniye sürebilir. Tekrar dene dediğinde izlediğin reklam sayılır, yeniden izlemezsin. Reklam yarıda kapanırsa ya da yüklenmezse hak eklenmez.'},{q:'Araç listede yok, ne yapmalıyım?',a:'Marka, seri ve modeli elle yazabilirsin. Listemiz yalnızca kaynağı okunmuş sürümleri içerir ve büyüyor.'},
+ {q:'Reklam izledim ama analiz başlamadı',a:'Onay birkaç saniye sürebilir. Tekrar dene dediğinde izlediğin reklam sayılır, yeniden izlemezsin. Reklam yarıda kapanırsa ya da yüklenmezse hak eklenmez.'},{q:'Araç listede yok, ne yapmalıyım?',a:'Marka, seri ve modeli elle yazabilirsin. Modeller güncel piyasadan gelir.'},
  {q:'İletişim',a:'{MAIL} adresine yazabilirsin.'}],
  en:[
  {q:'How does OtoSkor AI work?',a:'The score comes from fixed rules in the app: price, mileage and age, bodywork and sourced risk records. The same details and listing data always give the same score. Current listings and model details are compiled from the internet. The result is a preliminary check.'},
@@ -915,22 +912,12 @@ function odul(){const u=S.user&&S.user.uid;return arr(lsGet('odul'),5).filter(o=
 function odulYaz(l){if(l.length)lsSet('odul',l.slice(-5));else lsDel('odul')}
 const RUN={an:runAnalyze,cmp:runCmp,dam:runDam};
 function check(kind){
-  if(kind==='an'){const c=carOf(S.d);if(!c.brand||!c.model||!c.year){if(S.scr==='ilan')showE('ilerr',t('il-need'));else{navigate('sec');showE('secerr',t('sum-0'))}return false}}
+  if(kind==='an'){const c=carOf(S.d);if(!c.brand||!c.model){if(S.scr==='ilan')showE('ilerr',t('il-need'));else{navigate('sec');showE('secerr',t('sum-0'))}return false}}
   if(kind==='cmp'){if(!S.cmp[0]||!S.cmp[1]){showE('cmperr',t('err-cmp'));return false}if(JSON.stringify(carOf(S.cmp[0]))===JSON.stringify(carOf(S.cmp[1]))){showE('cmperr',t('err-same'));return false}}
   if(kind==='dam'&&!S.dPh.some(Boolean)){showE('derr',t('err-photo'));return false}
   ['ilerr','secerr','kperr','cmperr','derr'].forEach(hideE);
-  const e=eksikPuan(kind);if(!e||e.d.puansiz)return true;
-  _need={kind,...e};$('nd-m').textContent=t('nd-m',{x:e.l.map(a=>t('a-'+a)).join(', ')+(kind==='cmp'?' ('+carName(carOf(e.d))+')':'')});openM('m-need');return false;
+  return true;
 }
-/** Puanın dayandığı iki bilgi: istenen fiyat ve kilometre. Eksikse reklamdan ve analizden önce sorulur. */
-function eksikPuan(kind){
-  const L=kind==='an'?[S.d]:kind==='cmp'?S.cmp:[];
-  for(let i=0;i<L.length;i++){const l=['km','fiyat'].filter(a=>!(+L[i][a]>0));if(l.length&&!L[i].puansiz)return{d:L[i],l,slot:kind==='cmp'?i+1:0}}
-  return null;
-}
-let _need=null;
-function needFill(){const n=_need;closeM('m-need');S.slot=n.slot;S.open=null;navigate('sec');const e=$('in-'+n.l[0]);e.scrollIntoView({block:'center'});e.focus()}
-function needSkip(){const n=_need;closeM('m-need');n.d.puansiz=true;saveDraft();start(n.kind)}
 async function start(kind){
   if(S.busy.run||S.busy.ad||!check(kind)||!(await ensureConsent()))return;
   if(odul().length){await claimRun(kind);return}
@@ -1149,7 +1136,7 @@ async function doPhScan(){
   const photo=S.d.photo;setBusy('ph',true);S.tani={load:true};renderTani();
   try{
     const x=await aiRun({tier:'full',mode:'detect',maxTokens:300,system:sysP(),images:[{mime:'image/jpeg',data:photo}],prompt:'Identify the car in the photo.'});
-    S.tani={brand:clean(x.brand,40),model:clean(x.model,40),year:clean(x.year,4).replace(/\D/g,''),conf:x.confidence};
+    S.tani={brand:clean(x.brand,40),model:clean(x.model,40),year:clean(x.year,4).replace(/\D/g,''),conf:x.confidence,metin:aiText(x)};
   }catch(e){S.tani={err:errMsg(e)}}
   finally{setBusy('ph',false);if(S.scr==='tani')renderTani()}
 }
@@ -1162,9 +1149,10 @@ function renderTani(){
   $('tn-foot').innerHTML=x.load?'':ok?'<button class="bp" onclick="taniOk()">'+esc(t('tn-go'))+'</button>':'<button class="bp" onclick="taniNo()">'+esc(t('h-sec'))+'</button><button class="bo" onclick="takePhoto()">'+esc(t('tn-again'))+'</button>'+(droid()?'<button class="lnk c" onclick="takePhoto(true)">'+esc(t('h-gal'))+'</button>':'');
 }
 function taniOk(){
-  const x=S.tani,n=E.parseListing(x.brand+' '+x.model,V(),Date.now()); // "Peugeot 208 GT" -> marka + seri
+  const x=S.tani,n=E.parseListing(x.metin||x.brand+' '+x.model,V(),Date.now()); // "Peugeot 208 GT" -> marka + seri
   let d=E.sec(V(),S.d,'marka',n.s.marka||x.brand,true);d=E.sec(V(),d,'seri',n.s.seri||x.model,true);
-  Object.assign(S.d,d);S.open=firstEmpty();saveDraft();navigate('sec',true);
+  if(n.km||n.fiyat)['yil','model','yakit','vites','kasa'].forEach(a=>{if(n.s[a])d=E.sec(V(),d,a,n.s[a],true)});
+  Object.assign(S.d,d);if(n.km)S.d.km=n.km;if(n.fiyat)S.d.fiyat=n.fiyat;S.open=firstEmpty();saveDraft();navigate('sec',true);
 }
 function taniNo(){S.open='marka';navigate('sec',true)}
 function renderPhoto(){
@@ -1252,12 +1240,12 @@ function renderSec(){
     return'<div class="li" id="r-'+a+'"><button class="row" onclick="openRow(\''+a+'\')" aria-expanded="'+op+'"><span>'+esc(t('a-'+a))+'</span><b class="'+(v?'':'s')+'">'+esc(v?vt(a,v):t('sec-pick'))+'</b></button>'+(op?'<div id="ops-in"></div>':'')+'</div>';
   }).join('');
   if(S.open)renderOps();
-  const n=E.kacSurum(V(),d);
-  $('secsum').textContent=!Object.keys(d.s).length?t('sum-0'):!n?t('sum-out'):n===1&&d.s.model?t('sum-one'):t('sum-n',{n:num(n)});
+  $('secsum').textContent=(d.s.marka||o.marka)&&d.s.seri?t('sum-ok'):t('sum-0');
   hideE('secerr');
 }
 function renderOps(){
-  const box=$('ops-in');if(!box)return;const a=S.open,d=cur(),o=E.otomatik(V(),d,Date.now()),all=secOps(a),free=EN_IY.includes(a);
+  const box=$('ops-in');if(!box)return;const a=S.open,d=cur(),o=E.otomatik(V(),d,Date.now()),free=EN_IY.includes(a);let all=secOps(a),yuk=false;
+  if(a==='model'){const lm=liveModels(d),has=new Set(all.map(x=>x.ad.toLowerCase()));yuk=lm===null;all=all.concat((lm||[]).filter(x=>!has.has(x.toLowerCase())).map(ad=>({ad,uygun:true})))}
   if(!box.firstChild){
     box.innerHTML=(free?'<input class="inp" id="ops-q" maxlength="40" autocomplete="off" '+(['yil','hacim','guc'].includes(a)?'inputmode="numeric" ':'')+'style="margin:2px 0 10px" placeholder="'+esc(t('sec-find'))+'" aria-label="'+esc(t('sec-find'))+'" oninput="S.q=this.value;renderOps()" onkeydown="if(event.key===\'Enter\'){event.preventDefault();addOwn()}">':'')+'<div class="ops" id="ops-l"></div>';S.q='';
   }
@@ -1266,7 +1254,8 @@ function renderOps(){
   let h=cap.map(x=>chip(x.ad,(d.s[a]||o[a])===x.ad,!x.uygun)).join('');
   if(d.s[a]&&d.el[a]&&!all.some(x=>x.ad===d.s[a])&&!q)h=chip(d.s[a],true)+h;
   if(ownOk()&&!all.some(x=>k(x.ad)===q.toLocaleLowerCase('tr')))h+='<button class="op no" onclick="addOwn()">'+esc(t('sec-add',{x:q}))+'</button>';
-  if(!['marka','seri','yil'].includes(a)&&!q)h+=chip(E.BILMEM,d.s[a]===E.BILMEM);
+  if(yuk)h+='<span class="xs" role="status" style="width:100%">'+esc(t('md-load'))+'</span>';
+  if(!['marka','seri'].includes(a)&&!q)h+=chip(E.BILMEM,d.s[a]===E.BILMEM);
   if(l.length>60)h+='<span class="xs" style="width:100%">'+esc(t('sec-more',{n:l.length-60}))+'</span>';
   $('ops-l').innerHTML=h;
 }
@@ -1274,15 +1263,25 @@ function renderOps(){
 function ownOk(){const q=S.q.trim(),a=S.open,n=+q;return a==='yil'?/^\d{4}$/.test(q)&&n>=1950&&n<=new Date().getFullYear()+1:a==='hacim'?/^\d{3,4}$/.test(q)&&n>=500:a==='guc'?/^\d{2,3}$/.test(q)&&n>=20:/[\p{L}\p{N}]/u.test(q)}
 function addOwn(){if(ownOk())pickOp(S.q.trim(),true)}
 function openRow(a){S.open=S.open===a?null:a;renderSec();const e=$('r-'+a);if(e){if(S.open===a)e.scrollIntoView({block:'nearest'});e.firstChild.focus({preventScroll:true})}}
+/** Seçilen marka, seri ve yılın güncel model adları (sunucudan). null: yolda; [] : yok. */
+const _live={};
+function liveModels(d){
+  const o=E.otomatik(V(),d,Date.now()),b=d.s.marka||o.marka,s=d.s.seri;if(!b||!s||b===E.BILMEM||s===E.BILMEM)return[];
+  const y=/^\d{4}$/.test(d.s.yil||'')?d.s.yil:'',k=[b,s,y].join('|');if(k in _live)return _live[k];
+  _live[k]=null;api('/v1/models?b='+encodeURIComponent(b)+'&s='+encodeURIComponent(s)+'&y='+y,{timeout:20000}).then(r=>{_live[k]=arr(r.models,60).map(x=>str(x,60)).filter(Boolean)},()=>{_live[k]=[];setTimeout(()=>delete _live[k],15000)}).then(()=>{if(S.scr==='sec'&&S.open==='model')renderOps()});
+  return null;
+}
 function pickOp(x,own){
-  const a=S.open,d=cur(),was=d.s[a]===x&&!own;Object.assign(d,E.sec(V(),d,a,x,!!own));
-  S.open=was?a:firstEmpty(a);saveDraft();renderSec();
+  const a=S.open,d=cur(),was=d.s[a]===x&&!own;
+  if(was)x='';else if(a==='model'&&x!==E.BILMEM&&!V().some(r=>r.model===x&&r.marka===d.s.marka&&r.seri===d.s.seri)){own=true;const y=E.parseListing(x,V(),Date.now()).s;if(!d.s.yakit&&y.yakit&&y.yakit!=='Benzin')d.s.yakit=y.yakit}
+  Object.assign(d,E.sec(V(),d,a,x,!!own));
+  S.open=was?a:firstEmpty(a);S.q='';saveDraft();renderSec();
   const e=$('r-'+(S.open||a));if(e){e.scrollIntoView({block:'nearest'});e.firstChild.focus({preventScroll:true})}
 }
 function numIn(e,k){const v=e.value.replace(/\D/g,'').replace(/^0+/,'').slice(0,k==='km'?7:9);cur()[k]=v;e.value=v?num(+v):'';saveDraft()}
 function clearSec(){const d=cur();Object.assign(d,newDraft(),{photo:d.photo,via:d.via});S.open='marka';saveDraft();renderSec();$('secscroll').scrollTop=0}
 function secNext(){
-  const c=carOf(cur()),m=!c.brand?'marka':!c.model?'seri':!c.year?'yil':'';
+  const c=carOf(cur()),m=!c.brand?'marka':!c.model?'seri':'';
   if(m){S.open=m;renderSec();$('r-'+m).scrollIntoView({block:'center'});showE('secerr',t('sum-0'));return}
   navigate('kap');
 }
@@ -1290,10 +1289,33 @@ function secNext(){
 /* ---------- İlan metni ---------- */
 let _it;
 function ilanInput(){clearTimeout(_it);_it=setTimeout(ilanRead,250)}
-function ilanRead(){
-  const x=$('il-t').value;if(!x.trim()){S.d=newDraft();S.d.via='ilan';renderIlan();return}
+function ilanSet(x){
   const r=E.parseListing(x,V(),Date.now());
   S.d=Object.assign(newDraft(),{via:'ilan',s:r.s,el:r.el,km:r.km,fiyat:r.fiyat,parts:r.parts,heavy:r.heavy,clean:r.clean,belirsiz:r.belirsiz});saveDraft();renderIlan();
+}
+async function ilanRead(){
+  const x=$('il-t').value.trim();if(!x){S.d=newDraft();S.d.via='ilan';renderIlan();return}
+  const m=/https?:\/\/\S+/i.exec(x),rest=m?x.replace(m[0],'').trim():x;
+  if(!m||rest.length>200){ilanSet(x);return}
+  ilanBusy(true);let y='',hata=false;
+  try{y=String((await api('/v1/link',{method:'POST',timeout:20000,body:{url:m[0]}})).text||'').split('\n').map(l=>str(l,120)).filter(Boolean).join('\n').slice(0,1500)}catch(e){hata=true}
+  if($('il-t').value.trim()!==x)return; // bu arada başka metin yapıştırıldı
+  ilanBusy(false);
+  // Açılamazsa adresin içindeki ad okunur: "honda-civic-1-6i-vtec" -> "honda civic 1.6i vtec"
+  ilanSet(y||rest+' '+m[0].replace(/^https?:\/\/[^/]+/i,'').replace(/\d{7,}/g,' ').replace(/-(\d)-(\d)(?=\D)/g,' $1.$2').replace(/[-/_?=&]+/g,' '));
+  if(hata)showE('ilerr',t('il-link'));
+}
+function ilanBusy(on){hideE('ilerr');$('il-go').hidden=true;$('il-body').innerHTML=on?'<div class="spin"></div><p class="xs" role="status">'+esc(t('il-load'))+'</p>':''}
+/** Yapay zekânın okuduğu alanları ilan metni biçimine çevirir; tek ayrıştırıcı kalır. */
+function aiText(x){return[['Marka','brand'],['Seri','model'],['Model','trim'],['Yıl','year'],['Kilometre','km'],['Fiyat','price'],['Yakıt','fuel'],['Vites','trans'],['Kasa Tipi','body']].map(a=>{const v=clean(x[a[1]],60);return v?a[0]+': '+v+(a[1]==='km'&&!/km/i.test(v)?' km':a[1]==='price'&&!/tl|₺/i.test(v)?' TL':''):''}).filter(Boolean).join('\n')}
+async function shotPicked(inp){
+  const f=inp.files&&inp.files[0];if(!f)return;let b=null;try{b=await imgToJpegB64(f,1600,.75)}catch(e){}inp.value='';
+  if(!b){toast(t('e-IMG'));return}if(!(await ensureConsent()))return;
+  $('il-t').value='';ilanBusy(true);
+  try{
+    const y=aiText(await aiRun({tier:'full',mode:'detect',maxTokens:400,system:sysP(),images:[{mime:'image/jpeg',data:b}],prompt:'Identify the car in the photo.'}));
+    ilanBusy(false);if(!y)throw new ApiErr('IMG');$('il-t').value=y;ilanSet(y);
+  }catch(e){ilanBusy(false);showE('ilerr',errMsg(e))}
 }
 function renderIlan(){
   const d=S.d,o=E.otomatik(V(),d,Date.now()),any=$('il-t').value.trim()&&d.via==='ilan';hideE('ilerr');
@@ -1430,10 +1452,22 @@ function kapHtml(r){
    (d.length?'<div><b class="bad">'+esc(t('r-rep'))+'</b> '+esc(d.join(', '))+'</div>':'')+(b.length?'<div><b class="wr">'+esc(t('r-pnt'))+'</b> '+esc(b.join(', '))+'</div>':'')+(any||c.damage==='agir'?'':'<div>'+esc(c.damage==='yok'?t('r-clean'):c.damage?t('dm-'+c.damage):t('r-unk'))+'</div>')+
    (r.v===2?'<button class="lnk" onclick="fixKap()">'+esc(t(any||c.damage?'r-fix':'r-add'))+'</button>':'')+'</div></div></section>';
 }
+/** Puan çıkmadıysa eksik km/fiyat sonuç ekranında eklenir; hesap cihazda yapılır, hak harcamaz. */
+function ekHtml(r){
+  const l=['km','fiyat'].filter(a=>!(+r.car[a==='fiyat'?'price':a]>0));if(!l.length)return'';
+  return'<section class="sec sf"><h2>'+esc(t('ek-t'))+'</h2><p class="sm">'+esc(t('ek-m'))+'</p>'+l.map(a=>'<label class="row"><span>'+esc(t('a-'+a))+'</span><input id="ek-'+a+'" inputmode="numeric" maxlength="13" autocomplete="off" placeholder="'+esc(t('sec-type'))+'" oninput="ekNum(this)"></label>').join('')+'<button class="bo" onclick="ekGo()">'+esc(t('ek-go'))+'</button></section>';
+}
+function ekNum(e){const v=e.value.replace(/\D/g,'').replace(/^0+/,'').slice(0,9);e.value=v?num(+v):''}
+function ekGo(){
+  const r=S.cur,al=a=>{const e=$('ek-'+a);return e?e.value.replace(/\D/g,''):''},k=al('km'),f=al('fiyat');if(!k&&!f)return;
+  if(k)r.car.km=k;if(f)r.car.price=f;score(r);saveHist();renderRes(r);if(r.score==null)toast(t('ek-no'));else $('resbody').closest('main').scrollTop=0;
+}
 function renderRes(r){
   const k=karar(r),v=r.v2,c=r.car,m=mkOf(r),ref=refOf(m),s=t(k.k),kn=v?k.k.slice(2):'',al=kn==='dikkat'&&!(ref&&+c.price>ref)?'a2-dikkat0':'a2-'+kn,sp=r.specs||{};
   let h='<div class="hero h-'+k.c+'"><div class="top">'+backBtn()+'<button class="ib" onclick="openShareM()" aria-label="'+esc(t('share-t'))+'">'+ICO(I_SHARE)+'</button></div>'+plate(c)+'<h1 class="'+(s.length>12?'l':'')+'">'+esc(s)+'</h1><div class="b"><p>'+esc(carLine(c))+(v?'<br>'+esc(t(al)):'')+'</p><div class="n">'+puan(r)+'<small> / 10</small></div></div></div>';
   if(r.noai)h+='<p class="note" style="margin-top:16px">'+esc(t('r-noai'))+'</p>';
+  if(r.comment)h+='<section class="sec"><h2>'+esc(t('r-com'))+'</h2><p>'+esc(r.comment)+'</p></section>';
+  if(v&&r.v===2&&v.puan==null)h+=ekHtml(r);
   if(v&&r.v===2)h+='<section class="sec" style="gap:18px"><h2>'+esc(t('r-why'))+'</h2>'+reasons(r).slice(0,4).map((x,i)=>'<div class="why"><span class="'+x.k+'">'+(i+1)+'</span><div><b>'+esc(x.b)+'</b><div class="sm">'+esc(x.s)+(x.u?' <a href="'+esc(x.u.url)+'" target="_blank" rel="noopener noreferrer">'+esc(t('r-src',{x:x.u.kaynak}))+'</a>':'')+'</div></div></div>').join('')+'</section>';
   else if(r.summary)h+='<section class="sec"><p>'+esc(r.summary)+'</p></section>';
   h+='<section class="sec sf">'+priceHtml(r)+'</section>';
@@ -1443,7 +1477,7 @@ function renderRes(r){
   h+=det('r-spec',['engine','fuel','cons','trans','power'].map(x=>kv(t('sp-'+x),sp[x]||sp[{cons:'consumption',trans:'transmission'}[x]])).join(''));
   const own=(r.ownDetail||[]).map(x=>kv(x.i,fmtTL(x.v))).join('')+kv(t('r-total'),r.ownership)+kv(t('r-exp'),r.expFee?num(r.expFee.min)+' – '+fmtTL(r.expFee.max):'')+kv(t('r-dep'),r.depr?pctT(r.depr):'');
   h+=det('r-own',own&&own+'<p class="xs" style="margin-top:8px">'+esc(t(r.ownVerified?'r-ownn':'r-ownu'))+'</p>');
-  h+=det('r-com',r.comment&&'<p>'+esc(r.comment)+'</p>')+det('r-srcs',srcList(r));
+  h+=det('r-srcs',srcList(r));
   h+='<div class="stk" style="margin-top:22px">'+(r.tier==='full'?'<button class="bp" onclick="navigate(\'chk\')">'+esc(t('r-chk'))+'</button>':'')+'<p class="xs">'+esc(t('r-ai'))+'</p><button class="lnk c" id="rpbtn" onclick="openReport()">'+esc(t('rep-t'))+'</button></div>';
   $('resbody').innerHTML=h;
 }
