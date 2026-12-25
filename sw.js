@@ -1,4 +1,4 @@
-const CACHE='otoskor-v7';
+const CACHE='otoskor-v8';
 const ASSETS=['./','./index.html','./otoskor-engine.js','./otoskor-katalog.js','./otoskor-surum.js','./manifest.json',
   './fonts/barlow-condensed-latin-700-normal.woff2',
   './fonts/barlow-condensed-latin-ext-700-normal.woff2',
@@ -12,7 +12,7 @@ const ASSETS=['./','./index.html','./otoskor-engine.js','./otoskor-katalog.js','
   './fonts/barlow-latin-ext-700-normal.woff2'];
 
 self.addEventListener('install',e=>{
-  e.waitUntil(caches.open(CACHE).then(c=>Promise.all(ASSETS.map(a=>c.add(a).catch(()=>null)))));
+  e.waitUntil(caches.open(CACHE).then(c=>Promise.all(ASSETS.map(a=>c.add(new Request(a,{cache:'reload'})).catch(()=>null)))));
   self.skipWaiting();
 });
 
@@ -30,7 +30,8 @@ self.addEventListener('fetch',e=>{
   if(url.origin!==self.location.origin) return;
   if(url.pathname.includes('/v1/')||req.headers.has('authorization')) return;
   e.respondWith(
-    fetch(req).then(res=>{
+    // no-cache: yeni sayfa eski hesap dosyasıyla açılmasın (GitHub Pages dosyaları 10 dk saklatır)
+    fetch(req,{cache:'no-cache'}).then(res=>{
       if(res&&res.ok&&res.type==='basic'){const copy=res.clone();caches.open(CACHE).then(c=>c.put(req,copy)).catch(()=>{})}
       return res;
     }).catch(()=>caches.match(req).then(r=>r||caches.match('./index.html')))
