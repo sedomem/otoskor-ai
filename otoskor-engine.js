@@ -93,7 +93,7 @@
   function marketFromSummary(s, now) {
     s = s || {}; var min = pos(s.min) || 0, max = pos(s.max) || 0, med = pos(s.median), tah = !med && min && max;
     if (!med) med = min && max ? (min + max) / 2 : 0;
-    return finishMarket({ n: pos(s.count) || 0, min: min, p25: pos(s.p25) || (min + med) / 2, median: med, p75: pos(s.p75) || (max + med) / 2, max: max, asOf: pos(s.asOf), kaynak: s.source || '', tahminiMedyan: !!tah, gevsek: !!s.relaxed }, now);
+    return finishMarket({ n: pos(s.count) || 0, min: min, p25: pos(s.p25) || (min + med) / 2, median: med, p75: pos(s.p75) || (max + med) / 2, max: max, est: pos(s.est) || 0, asOf: pos(s.asOf), kaynak: s.source || '', tahminiMedyan: !!tah, gevsek: !!s.relaxed }, now);
   }
   function finishMarket(m, now) {
     m.gun = m.asOf ? Math.max(0, Math.floor((now - m.asOf) / DAY)) : null;
@@ -148,9 +148,11 @@
     if (car.age >= 5 && y < 3000) s = Math.min(s, 6);
     return clamp(s, 0, 10);
   }
+  /** Kıyas fiyatı: aracın kilometresine göre tahmin varsa o, yoksa ortanca. */
+  function ref(m) { return m.est || m.median; }
   function fiyat(car, m) {
     if (!car.price || !m || !m.yeterli) return null;
-    var r = car.price / m.median, s = interp(PARAM.fiyatEgri, r);
+    var r = car.price / ref(m), s = interp(PARAM.fiyatEgri, r);
     return r < PARAM.supheliUcuz ? Math.min(s, 6) : s;
   }
   function evaluate(input) {
@@ -175,7 +177,7 @@
     if (ham != null && agir) ham = Math.min(ham, 3);
     var durum = kaps >= PARAM.tamKapsam ? 'tam' : kaps >= PARAM.onKapsam ? 'on' : 'yetersiz';
 
-    if (car.price && m && m.yeterli && car.price / m.median < PARAM.supheliUcuz) uyari.push('supheli-ucuz');
+    if (car.price && m && m.yeterli && car.price / ref(m) < PARAM.supheliUcuz) uyari.push('supheli-ucuz');
     if (car.age >= 5 && car.km != null && car.km / car.age < 3000) uyari.push('km-dogrula');
     if (!car.damage) uyari.push('hasar-bilinmiyor');
     if (agir) uyari.push('agir-hasar');
@@ -207,7 +209,7 @@
   }
   function pazarlik(car, m) {
     if (!m || !m.yeterli || !car.price) return null;
-    var ust = Math.min(car.price, m.median), alt = Math.min(m.p25, ust * .97);
+    var ust = Math.min(car.price, ref(m)), alt = m.est ? ust * .95 : Math.min(m.p25, ust * .97);
     return { alt: Math.round(alt / 1000) * 1000, ust: Math.round(ust / 1000) * 1000 };
   }
 
