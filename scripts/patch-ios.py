@@ -6,13 +6,16 @@ IDEMPOTENT ve plistlib/regex tabanli: Linux'ta da calisir (CI disinda test edile
 
 Ortam degiskenleri:
   IOS_BUILD_NUMBER      (zorunlu)   CFBundleVersion  -> github.run_number
-  IOS_MARKETING_VERSION (opsiyonel) varsayilan 1.0
-  ADMOB_IOS_APP_ID      (opsiyonel) varsayilan: Google TEST iOS uygulama kimligi
+  IOS_MARKETING_VERSION (opsiyonel) varsayilan 1.1 (ios.yml ve appstore_metadata.py ile ayni olmali)
+  ADMOB_IOS_APP_ID      (opsiyonel) varsayilan: gercek OtoSkor iOS kimligi
   IOS_ATT_TRACKING      (opsiyonel) 0 (varsayilan) | 1  -> gizlilik manifestosunda NSPrivacyTracking
+  IOS_TRACKING_DOMAINS  (IOS_ATT_TRACKING=1 ise) virgullu alan adlari; Apple bos listeyle NSPrivacyTracking=true istemez
   IOS_DEVICE_FAMILY     (opsiyonel) varsayilan "1" (yalniz iPhone; iPad ekran goruntusu gerekmesin)
   --- yalniz imzali (TestFlight) derlemede ---
   IOS_SIGN_MANUAL=1, APPLE_TEAM_ID, IOS_PROFILE_NAME  -> App hedefi Release ayarlari manuel imzaya cekilir
-Kullanim (repo kokunden):  python3 scripts/patch-ios.py
+Kullanim (repo kokunden):
+  python3 scripts/patch-ios.py eklenti   `npx cap add ios` ONCESI: AdMob eklentisini GMA SDK 11.3.0'a cikarir
+  python3 scripts/patch-ios.py           `npx cap add ios` SONRASI: Xcode projesi yamalari
 """
 import os
 import plistlib
@@ -31,6 +34,11 @@ XCASSETS = os.path.join(APP_DIR, "Assets.xcassets")
 TEST_ADMOB_IOS = "ca-app-pub-3940256099942544~1458002511"  # Google resmi test kimligi
 REAL_ADMOB_IOS = "ca-app-pub-1063962879847877~5899661417"  # OtoSkor AI iOS (AdMob)
 BUNDLE_ID = "com.otoskor.analiz"
+# @capacitor-community/admob 5.3.1, GMA iOS SDK 10.12.0'a sabitli. Google 10.x'i 30 Haziran 2026'da kapatti:
+# bu surumden gelen isteklere reklam verilmeyebilir (odullu reklam dolmazsa kullanici analiz acamaz).
+# 11.3.0: ayni eklentinin 6.0.0 surumunun kullandigi SDK; 5.3.1 kodunda yalniz asagidaki iki satir degisir.
+GMA_OLD, GMA_NEW = "10.12.0", "11.3.0"
+ADMOB = os.path.join(ROOT, "node_modules", "@capacitor-community", "admob")
 errors = []
 
 # Google AdMob SKAdNetwork kimlikleri (developers.google.com/admob/ios/3p-skadnetworks, 2026-12-12 alindi).
@@ -52,6 +60,31 @@ TXT_ATT = ("Bu izin, size daha alakalı reklamlar gösterebilmemiz için reklam 
 
 def log(m):
     print("[patch-ios] " + m)
+
+
+def patch_admob_plugin():
+    """node_modules icindeki AdMob eklentisini GMA 11.x ile derlenir hale getirir (idempotent)."""
+    podspec = os.path.join(ADMOB, "CapacitorCommunityAdmob.podspec")
+    swift = os.path.join(ADMOB, "ios", "Plugin", "Plugin.swift")
+    edits = [
+        (podspec, "'Google-Mobile-Ads-SDK', '%s'" % GMA_OLD, "'Google-Mobile-Ads-SDK', '%s'" % GMA_NEW),
+        (swift, 'requestConfiguration.tag(forChildDirectedTreatment: call.getBool("tagForChildDirectedTreatment")!)',
+         'requestConfiguration.tagForChildDirectedTreatment = NSNumber(value: call.getBool("tagForChildDirectedTreatment")!)'),
+        (swift, 'requestConfiguration.tagForUnderAge(ofConsent: call.getBool("tagForUnderAgeOfConsent")!)',
+         'requestConfiguration.tagForUnderAgeOfConsent = NSNumber(value: call.getBool("tagForUnderAgeOfConsent")!)'),
+    ]
+    for path, old, new in edits:
+        if not os.path.isfile(path):
+            sys.exit("AdMob eklentisi dosyasi yok: %s (once npm install)" % os.path.relpath(path, ROOT))
+        with open(path, encoding="utf-8") as f:
+            txt = f.read()
+        if new in txt:
+            continue
+        if txt.count(old) != 1:
+            sys.exit("AdMob eklentisi beklenen surumde degil (5.3.1): %s" % os.path.relpath(path, ROOT))
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(txt.replace(old, new))
+    log("ok: AdMob eklentisi GMA iOS SDK %s ile derlenecek" % GMA_NEW)
 
 
 def patch_plist(admob_id):
@@ -78,20 +111,21 @@ def patch_plist(admob_id):
     log("ok: Info.plist (izin metinleri TR, GADApplicationIdentifier, %d SKAdNetwork, ATT metni)" % len(SKAD))
 
 
-def privacy_manifest(tracking):
+def privacy_manifest(domains):
     def dt(name, linked, purposes):
         return {"NSPrivacyCollectedDataType": "NSPrivacyCollectedDataType" + name,
                 "NSPrivacyCollectedDataTypeLinked": linked,
                 "NSPrivacyCollectedDataTypeTracking": False,
                 "NSPrivacyCollectedDataTypePurposes": ["NSPrivacyCollectedDataTypePurpose" + p for p in purposes]}
     return {
-        "NSPrivacyTracking": bool(tracking),
-        "NSPrivacyTrackingDomains": [],
+        "NSPrivacyTracking": bool(domains),
+        "NSPrivacyTrackingDomains": domains,
         "NSPrivacyCollectedDataTypes": [
             dt("EmailAddress", True, ["AppFunctionality"]),
             dt("UserID", True, ["AppFunctionality"]),
             dt("PhotosorVideos", True, ["AppFunctionality"]),
-            dt("PurchaseHistory", True, ["AppFunctionality"]),
+            dt("Name", True, ["AppFunctionality"]),
+            dt("OtherUserContent", True, ["AppFunctionality"]),  # arac bilgisi/ilan metni, "Sonucu bildir" notu
             dt("DeviceID", False, ["ThirdPartyAdvertising"]),
         ],
         "NSPrivacyAccessedAPITypes": [
@@ -103,10 +137,10 @@ def privacy_manifest(tracking):
     }
 
 
-def add_privacy_manifest(tracking):
+def add_privacy_manifest(domains):
     path = os.path.join(APP_DIR, "PrivacyInfo.xcprivacy")
     with open(path, "wb") as f:
-        plistlib.dump(privacy_manifest(tracking), f, sort_keys=False)
+        plistlib.dump(privacy_manifest(domains), f, sort_keys=False)
     txt = open(PBX, encoding="utf-8").read()
     if "PrivacyInfo.xcprivacy" in txt:
         log("ok: PrivacyInfo.xcprivacy zaten projede")
@@ -136,7 +170,7 @@ def add_privacy_manifest(tracking):
         txt = txt[:pos] + ins + txt[pos:]
     with open(PBX, "w", encoding="utf-8", newline="\n") as f:
         f.write(txt)
-    log("ok: PrivacyInfo.xcprivacy olusturuldu ve Xcode kaynaklarina eklendi (tracking=%s)" % bool(tracking))
+    log("ok: PrivacyInfo.xcprivacy olusturuldu ve Xcode kaynaklarina eklendi (tracking=%s)" % bool(domains))
 
 
 def patch_pbx(build, marketing, family, manual, team, profile):
@@ -191,9 +225,14 @@ def copy_assets():
 
 def main():
     build = os.environ.get("IOS_BUILD_NUMBER", "").strip()
-    marketing = os.environ.get("IOS_MARKETING_VERSION", "").strip() or "1.0"
+    marketing = os.environ.get("IOS_MARKETING_VERSION", "").strip() or "1.1"
     admob = os.environ.get("ADMOB_IOS_APP_ID", "").strip() or REAL_ADMOB_IOS
-    tracking = os.environ.get("IOS_ATT_TRACKING", "1").strip() == "1"  # App Privacy: reklam takibi beyan edildi
+    # AdMob'un kendi manifestosu SDK icinde (GMA >= 11.2). Bizim manifesto yalniz alan adi verilirse takip bildirir.
+    domains = []
+    if os.environ.get("IOS_ATT_TRACKING", "").strip() == "1":
+        domains = [d.strip() for d in os.environ.get("IOS_TRACKING_DOMAINS", "").split(",") if d.strip()]
+        if not domains:
+            print("::warning::IOS_ATT_TRACKING=1 ama IOS_TRACKING_DOMAINS bos: NSPrivacyTracking=false yazildi")
     family = os.environ.get("IOS_DEVICE_FAMILY", "").strip() or "1"
     manual = os.environ.get("IOS_SIGN_MANUAL", "").strip() == "1"
     team = os.environ.get("APPLE_TEAM_ID", "").strip()
@@ -213,7 +252,7 @@ def main():
         sys.exit("ios/ projesi yok - once `npx cap add ios` calistirin")
 
     patch_plist(admob)
-    add_privacy_manifest(tracking)
+    add_privacy_manifest(domains)
     patch_pbx(build, marketing, family, manual, team, profile)
     copy_assets()
     if errors:
@@ -225,4 +264,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    patch_admob_plugin() if sys.argv[1:] == ["eklenti"] else main()
