@@ -8,8 +8,8 @@ yanlis yapilandirilmis halde surdurmemek icin).
 
 Ortam degiskenleri:
   VERSION_CODE          (zorunlu)  ornek: 126  -> 100 + github.run_number
-  VERSION_NAME          (zorunlu)  ornek: 1.0.26
-  ADMOB_APP_ID          (opsiyonel) varsayilan: Google'in TEST uygulama kimligi
+  VERSION_NAME          (zorunlu)  ornek: 1.1.26
+  ADMOB_APP_ID          (opsiyonel) varsayilan: gercek OtoSkor Android kimligi
   TARGET_SDK            (opsiyonel) 36 (varsayilan, Play zorunlulugu) | 35 (geri donus: AGP 8.2.2 / Gradle 8.4)
   KOTLIN_STDLIB_VERSION (opsiyonel) varsayilan: SDK 36 -> 1.9.25, SDK 35 -> 1.8.22  (bkz. PLUGINS.md)
 Kullanim (repo kokunden):  python3 scripts/patch-android.py
@@ -137,7 +137,7 @@ def main():
     sub(variables, r"minSdkVersion\s*=\s*\d+", "minSdkVersion = 24", label="minSdk 24")
     sub(root_gradle, r"com\.android\.tools\.build:gradle:[0-9.]+", "com.android.tools.build:gradle:%s" % prof["agp"],
         label="AGP %s" % prof["agp"])
-    # AdMob GMA SDK 22.4.0 (admob 5.3.1 varsayilani) 30 Haziran 2026'da kapandi -> Play engelliyor. 23.0.0'a sabitle.
+    # AdMob GMA SDK 22.x (admob 5.3.1 varsayilani) 30 Haziran 2026'da kapandi. 23.0.0'a sabitle (23.x: 30 Haziran 2027'ye kadar).
     rg0 = read(root_gradle)
     if "playServicesAdsVersion" not in rg0:
         write(root_gradle, "ext { playServicesAdsVersion = '23.0.0' }\n" + rg0)

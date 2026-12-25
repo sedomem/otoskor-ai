@@ -2,7 +2,7 @@ name: Build and Sign AAB
 
 # Android (Play Store) AAB hatti. Tum Android yamalari scripts/patch-android.py icindedir.
 # Gerekli repo SECRET'lari : KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS (otoskor)
-# Opsiyonel repo VARIABLE : ADMOB_APP_ID (gercek AdMob uygulama kimligi; bos ise Google TEST kimligi)
+# Opsiyonel repo VARIABLE : ADMOB_APP_ID (bos ise gercek OtoSkor Android kimligi)
 #                           TARGET_SDK (varsayilan 36; sorun olursa 35 = eski kanitli arac zinciri)
 # Repo kokunde            : google-services.json
 
@@ -12,6 +12,10 @@ on:
     # Yalnizca backend / magaza metni / dokuman degisince bos yere AAB uretme
     paths-ignore:
       - 'worker/**'
+      - 'mobile/store-ios/**'
+      - 'scripts/appstore_metadata.py'
+      - 'scripts/patch-ios.py'
+      - '.github/workflows/ios-store.yml'
       - 'store/**'
       - '**.md'
       - 'privacy.html'
@@ -86,7 +90,7 @@ jobs:
         id: ver
         run: |
           VERSION_CODE=$((100 + GITHUB_RUN_NUMBER))
-          VERSION_NAME="1.0.${GITHUB_RUN_NUMBER}"
+          VERSION_NAME="1.1.${GITHUB_RUN_NUMBER}"
           echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
           echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
           echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
@@ -103,11 +107,25 @@ jobs:
         run: |
           mkdir -p www
           cp index.html www/index.html
-          cp otoskor-engine.js otoskor-katalog.js www/
+          cp otoskor-*.js www/            # engine, katalog, surum
+          if [ -d fonts ]; then cp -R fonts www/; fi
           cp manifest.json www/ 2>/dev/null || true
           cp sw.js www/ 2>/dev/null || true
           cp icon-192.png www/ 2>/dev/null || true
           cmp index.html www/index.html   # privacy.html vb. yanlis dosya secilmesin
+          # index.html'in kullandigi her yerel dosya pakette olmali (eksikse uygulama bos acilir)
+          python3 - <<'PY'
+          import os, re, sys
+          s = open("www/index.html", encoding="utf-8").read()
+          refs = set(re.findall(r"<script[^>]+src=[\"']([^\"']+)", s))
+          refs |= set(re.findall(r"<link[^>]+href=[\"']([^\"']+)", s))
+          refs |= set(re.findall(r"url\([\"']?([^\"')]+)", s))
+          refs = {r.split("?")[0].split("#")[0] for r in refs if not re.match(r"(https?:|data:|blob:|//|#)", r)}
+          missing = sorted(r for r in refs if r and not os.path.isfile(os.path.join("www", r)))
+          print("yerel dosyalar:", ", ".join(sorted(refs)) or "-")
+          if missing:
+              sys.exit("::error::Pakete girmeyen dosya: " + ", ".join(missing))
+          PY
 
       - name: Capacitor Sync
         run: |
