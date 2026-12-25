@@ -62,7 +62,7 @@ ANALİZ HAKKI
 Misafir olarak 1 analiz yapabilirsin. E-posta ile kayıt olursan toplam 2 analiz hakkın olur. Sonraki her analiz için kısa bir ödüllü video izlersin. Uygulama içi satın alma yoktur. Uygulamada reklam gösterilir.
 
 FİYAT HAKKINDA
-Piyasa ortalaması alınmıştır, %100 doğru değildir. Mutlaka araştırın. Yeterli veri yoksa fiyat gösterilmez.
+Piyasa ortalaması alınmıştır, %100 doğru değildir. Mutlaka araştırın. Puan için istenen fiyat ve kilometre gerekir. Yeterli veri yoksa puan veya fiyat gösterilmez.
 
 ÖNEMLİ
 Sonuçlar tahmindir; ekspertiz, resmî değerleme veya yetkili servis kontrolünün yerine geçmez. Satın almadan önce aracı yetkili bir ekspertize gösterin.
@@ -106,7 +106,7 @@ ANALYSES
 You can run 1 analysis as a guest. If you sign up with email you get 2 in total. After that, each analysis is unlocked by watching a short rewarded video. There are no in-app purchases. The app shows ads.
 
 ABOUT PRICES
-Prices are a market average and are not 100% accurate. Always do your own research. If there is not enough data, no price is shown.
+Prices are a market average and are not 100% accurate. Always do your own research. A score needs the asking price and mileage. If there is not enough data, no score or price is shown.
 
 IMPORTANT
 Results are estimates. They do not replace a professional inspection, an official valuation or an authorized service check. Have the car inspected before you buy.

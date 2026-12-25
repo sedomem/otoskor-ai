@@ -3,9 +3,9 @@ OtoSkor AI 1.1 helps people in Türkiye pre-check a used car before buying it. N
 HOW TO TEST AS A GUEST
 1. Open the app. On the first screen tick the consent checkbox and tap "Misafir olarak devam et" (Continue as guest).
 2. Answer the App Tracking Transparency prompt. The app works the same if you decline.
-3. Add a car in one of three ways: take or choose a photo, pick it from the list (make, series, model, year, mileage...), or paste the text of a listing. Example: Toyota, Corolla, 2019, 85000 km.
+3. Add a car in one of three ways: take or choose a photo, pick it from the list (make, series, model, year, mileage...), or paste the text of a listing. Example: Fiat, Egea, 2020, 90000 km, petrol, manual, asking price 850000 TL. The asking price and mileage are needed for a score. On the next screen tap "Hepsi orijinal" (all original).
 4. Start the analysis. Before the first one, a consent dialog names the AI services that receive the data. Accept it to continue; if you decline, nothing is sent and no analysis runs.
-5. The result shows a score out of 10, data confidence, an average market price for the mileage (when enough data exists), negotiation tips and an inspection list. You can also mark repainted or replaced panels on a body diagram, save cars to the garage and compare two cars.
+5. When there is enough data, the result shows a score out of 10, data confidence, an average market price for the mileage, negotiation tips and an inspection list. You can also mark repainted or replaced panels on a body diagram, save cars to the garage and compare two cars.
 
 FREE ANALYSES AND REWARDED ADS
 - A guest has 1 free analysis in total. It needs no ad.
