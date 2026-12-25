@@ -219,7 +219,7 @@
     else if (durum !== 'yetersiz') {
       if (S.fiyat != null && S.fiyat < 3) tavsiye = 'fiyat-yuksek';
       else if (yuksek || nc.celiski.length || ham < 5) tavsiye = 'dikkat';
-      else tavsiye = r1(ham) >= 7.5 && risk !== 'orta' ? 'uygun' : 'incele';
+      else tavsiye = r1(ham) >= 7.5 ? 'uygun' : 'incele';
     }
     var kimlik = ['engine', 'fuel', 'trans', 'km'].filter(function (k) { return car[k]; }).length / 4;
     var g = { kapsam: kaps, piyasa: m ? m.guven : 0, kimlik: Math.round(kimlik * 100), tutarlilik: nc.celiski.length ? 0 : 100 };
