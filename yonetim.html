@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>OtoSkor yönetim</title>
+<style>
+:root{--bg:#0B1118;--sf:#131C26;--ln:#1F2C39;--bd:#33475A;--tx:#F2F6FA;--mu:#A9BACA;--pr:#3CAFF6;--pt:#06121C;--wr:#F5B041;--bad:#FF7A66;--ok:#3FD0A4;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 Barlow,system-ui,sans-serif}
+main{max-width:960px;margin:auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0}h2{font-size:17px;margin:28px 0 10px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+input,button{font:inherit;border-radius:10px;min-height:44px;padding:0 14px}
+input{width:100%;background:var(--sf);border:1px solid var(--bd);color:var(--tx)}
+button{border:1px solid var(--bd);background:transparent;color:var(--tx);cursor:pointer;font-weight:600}
+button.p{background:var(--pr);border-color:var(--pr);color:var(--pt)}button:disabled{opacity:.5}
+:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+form{display:grid;gap:10px;max-width:360px}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:var(--ln);border:1px solid var(--ln);border-radius:12px;overflow:hidden;margin:0 0 18px}
+dl div{background:var(--sf);padding:12px 14px}dt{color:var(--mu);font-size:13px}dd{margin:0;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.t{overflow-x:auto;border:1px solid var(--ln);border-radius:12px;margin-top:10px}
+table{border-collapse:collapse;width:100%;min-width:640px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--ln);vertical-align:middle}
+th{color:var(--mu);font-size:13px;font-weight:600}tr:last-child td{border:0}td.n{font-variant-numeric:tabular-nums}
+.w{color:var(--wr)}.m{color:var(--mu);font-size:13px}#msg{min-height:22px;margin:10px 0}.bad{color:var(--bad)}.ok{color:var(--ok)}
+</style></head><body><main>
+<header><h1>OtoSkor yönetim</h1><button id="cik" hidden>Çıkış yap</button></header>
+<form id="giris" hidden><label>E-posta<input id="ep" type="email" autocomplete="username" required></label><label>Şifre<input id="sf" type="password" autocomplete="current-password" required></label><button class="p">Giriş yap</button></form>
+<p id="msg" role="status">Yükleniyor</p>
+<section id="panel" hidden>
+<dl><div><dt>Kullanıcı</dt><dd id="k1">0</dd></div><div><dt>Üye</dt><dd id="k2">0</dd></div><div><dt>Misafir</dt><dd id="k3">0</dd></div><div><dt>Bugün analiz yapan</dt><dd id="k4">0</dd></div><div><dt>Bugün izlenen reklam</dt><dd id="k5">0</dd></div><div><dt>Google onayı olmayan</dt><dd id="k6">0</dd></div></dl>
+<label>Kullanıcı ara<input id="ara" type="search" placeholder="E-posta ya da kimlik"></label>
+<div class="t"><table><thead><tr><th>Kullanıcı</th><th>Kayıt</th><th>Son analiz</th><th>Kalan hak</th><th>Bugün reklam</th><th>Hak ver</th></tr></thead><tbody id="kul"></tbody></table></div>
+<p class="m">Üyenin e-postası, uygulamayı bir kez açtıktan sonra görünür. Liste birkaç dakika gecikebilir.</p>
+<h2>Kullanıcı bildirimleri</h2><div class="t"><table><thead><tr><th>Tarih</th><th>Sorun</th><th>Araç</th><th>Not</th></tr></thead><tbody id="bil"></tbody></table></div>
+</section></main>
+<script type="module">
+const API='https://otoskor-proxy.sedomem.workers.dev',B='https://www.gstatic.com/firebasejs/10.12.0/',$=i=>document.getElementById(i);
+const say=(x,c='')=>{$('msg').textContent=x;$('msg').className=c};
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const gun=ms=>ms?new Date(ms).toLocaleDateString('tr-TR'):'yok',an=ms=>ms?new Date(ms).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'yok';
+const NEDEN={wrong_price:'Yanlış fiyat',wrong_info:'Yanlış bilgi',offensive:'Uygunsuz',other:'Diğer'};
+let auth,users=[];
+async function api(p,body){
+  const r=await fetch(API+p,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+await auth.currentUser.getIdToken(),...(body?{'Content-Type':'application/json'}:{})},body:body&&JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.message||'Sunucu cevap vermedi.'),{status:r.status});return d;
+}
+async function hepsi(p,k){let out=[],c='';for(let i=0;i<20;i++){const d=await api(p+(c?'?cursor='+encodeURIComponent(c):''));out=out.concat(d[k]);if(!d.cursor)break;c=d.cursor}return out}
+function ciz(){
+  const q=$('ara').value.trim().toLocaleLowerCase('tr'),L=users.filter(u=>!q||(u.email||'').toLowerCase().includes(q)||u.uid.toLowerCase().includes(q)).slice(0,200);
+  $('kul').replaceChildren(...L.map(u=>{
+    const tr=el('tr'),k=el('td',u.email||'Misafir');k.append(el('div',u.uid,'m'));
+    const h=el('td',u.trial+u.paid,'n'),b=el('button','5 hak ver');
+    b.onclick=async()=>{b.disabled=true;try{const d=await api('/v1/admin/grant',{uid:u.uid,amount:5});u.trial=d.balance.trial;u.paid=d.balance.paid;h.textContent=u.trial+u.paid;say((u.email||'Misafir')+' hesabına 5 hak verildi.','ok')}catch(e){say(e.message,'bad')}b.disabled=false};
+    const s=el('td');s.append(b);tr.append(k,el('td',gun(u.created)),el('td',an(u.lastAi)),h,el('td',u.adsToday+(u.adsUnverified?' ('+u.adsUnverified+' onaysız)':''),'n'+(u.adsUnverified?' w':'')),s);return tr}));
+  if(!L.length){const tr=el('tr'),d=el('td','Kullanıcı bulunamadı.');d.colSpan=6;tr.append(d);$('kul').append(tr)}
+}
+async function yukle(){
+  say('Yükleniyor');
+  try{
+    const[k,r]=await Promise.all([hepsi('/v1/admin/users','users'),hepsi('/v1/admin/reports','reports')]);
+    users=k.sort((a,b)=>(b.created||0)-(a.created||0));const g=new Date().toDateString();
+    $('k1').textContent=k.length;$('k2').textContent=k.filter(u=>u.email).length;$('k3').textContent=k.filter(u=>!u.email).length;
+    $('k4').textContent=k.filter(u=>u.lastAi&&new Date(u.lastAi).toDateString()===g).length;$('k5').textContent=k.reduce((a,u)=>a+u.adsToday,0);$('k6').textContent=k.reduce((a,u)=>a+u.adsUnverified,0);
+    ciz();
+    $('bil').replaceChildren(...r.sort((a,b)=>a.t<b.t?1:-1).map(x=>{const tr=el('tr');tr.append(el('td',an(Date.parse(x.t))),el('td',NEDEN[x.reason]||x.reason),el('td',x.car?[x.car.brand,x.car.model,x.car.year].filter(Boolean).join(' '):''),el('td',x.note||''));return tr}));
+    if(!r.length){const tr=el('tr'),d=el('td','Henüz bildirim yok.');d.colSpan=4;tr.append(d);$('bil').append(tr)}
+    $('panel').hidden=false;say('');
+  }catch(e){$('panel').hidden=true;say(e.status===403?'Bu hesabın yönetici yetkisi yok.':e.message,'bad')}
+}
+try{
+  const[A,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js')]);
+  auth=F.getAuth(A.initializeApp({apiKey:'AIzaSyBC7Ftabkk7lUePUqNBfDgcqrU5JqBJ9og',authDomain:'otoskor-ai.firebaseapp.com',projectId:'otoskor-ai',appId:'1:450631287656:web:04ff591403de9eba5dccdd'}));
+  F.onAuthStateChanged(auth,u=>{const g=u&&!u.isAnonymous;$('giris').hidden=!!g;$('cik').hidden=!g;if(g)yukle();else{$('panel').hidden=true;say('Yönetici hesabınla giriş yap.')}});
+  $('giris').onsubmit=async e=>{e.preventDefault();say('Giriş yapılıyor');try{await F.signInWithEmailAndPassword(auth,$('ep').value.trim(),$('sf').value)}catch{say('Giriş yapılamadı. E-posta ve şifreyi kontrol et.','bad')}};
+  $('cik').onclick=()=>F.signOut(auth);$('ara').oninput=ciz;
+}catch{say('Bağlantı kurulamadı. Sayfayı yenile.','bad')}
+</script></body></html>

@@ -59,7 +59,7 @@ footer{text-align:center;font-size:13px;color:#777;margin-top:40px;padding-top:2
   <ul>
     <li><strong>Hesap bilgileri (Firebase Authentication):</strong> E-posta ile giriş yaparsanız e-posta adresiniz ve şifreniz (şifre Firebase tarafından özetlenerek/hash saklanır; biz düz metin görmeyiz). “Misafir” girişte e-posta alınmaz; rastgele bir anonim kullanıcı kimliği (uid) oluşturulur. Misafir hesabı daha sonra e-postaya yükseltirseniz aynı uid ve haklarınız korunur.</li>
     <li><strong>Analiz içeriği:</strong> Analiz için girdiğiniz araç bilgileri, yapıştırdığınız ilan metni ve yüklediğiniz araç fotoğrafları. Bunlar yalnızca analiz isteğiniz sırasında sunucumuz üzerinden yapay zekâ sağlayıcılarına iletilir ve sunucumuzda kalıcı olarak saklanmaz.</li>
-    <li><strong>Hak/bakiye kayıtları (Cloudflare KV):</strong> Hesabınıza bağlı analiz hakkı bakiyeniz, günlük reklam ödülü sayaçları ve kötüye kullanımı önleyen kısa ömürlü istek sayaçları (kullanıcı kimliği ve/veya IP adresinin tek yönlü özeti bazlı).</li>
+    <li><strong>Hak/bakiye kayıtları (Cloudflare KV):</strong> Hesabınıza bağlı analiz hakkı bakiyeniz, üyeyseniz hesabınızı tanıyıp destek verebilmemiz için e-posta adresiniz, günlük reklam ödülü sayaçları ve kötüye kullanımı önleyen kısa ömürlü istek sayaçları (kullanıcı kimliği ve/veya IP adresinin tek yönlü özeti bazlı).</li>
     <li><strong>Ad (isteğe bağlı):</strong> E-posta ile kayıt olurken veya profilde girdiğiniz ad (Firebase hesabınızda tutulur).</li>
     <li><strong>Sonuç bildirimleri:</strong> “Sonucu bildir” ile gönderdiğiniz sorun türü, isteğe bağlı açıklamanız, ilgili araç bilgisi (marka/model/yıl, puan) ve kullanıcı kimliğinizin tek yönlü özeti. Yapay zekâ çıktılarını iyileştirmek için 90 gün saklanır, sonra otomatik silinir.</li>
     <li><strong>Satın alma:</strong> Uygulamada şu an ücretli satın alma yoktur; ödeme bilgisi toplanmaz.</li>
@@ -82,7 +82,7 @@ footer{text-align:center;font-size:13px;color:#777;margin-top:40px;padding-top:2
   <div class="tw"><table>
     <tr><th>Sağlayıcı</th><th>Ne için</th><th>Hangi veri</th></tr>
     <tr><td>Google Firebase (Authentication)</td><td>Giriş, hesap kimliği</td><td>E-posta, şifre özeti, uid</td></tr>
-    <tr><td>Cloudflare (Workers, KV, Workers AI)</td><td>Sunucu (API), hak kayıtları, AI sağlayıcılarından biri</td><td>İstekler, uid, bakiye kayıtları, IP (sayaçlar), analiz içeriği (iletim sırasında)</td></tr>
+    <tr><td>Cloudflare (Workers, KV, Workers AI)</td><td>Sunucu (API), hak kayıtları, AI sağlayıcılarından biri</td><td>İstekler, uid, üye e-postası, bakiye kayıtları, IP (sayaçlar), analiz içeriği (iletim sırasında)</td></tr>
     <tr><td>Google Gemini API</td><td>Yapay zekâ analizi (öncelikli sağlayıcı)</td><td>Analiz metni ve fotoğrafları</td></tr>
     <tr><td>Anthropic (isteğe bağlı, yedek)</td><td>Yapay zekâ analizi; yalnızca diğer sağlayıcılar başarısız olursa ve yapılandırılmışsa</td><td>Analiz metni ve fotoğrafları</td></tr>
     <tr><td>Web arama hizmetleri (DuckDuckGo, yedek olarak Tavily)</td><td>Araçla ilgili güncel bilgi aramak</td><td>Yalnızca marka, model, yıl gibi araç bilgisi içeren arama metni; hesabınız, IP adresiniz ve fotoğrafınız iletilmez (aramayı sunucumuz yapar)</td></tr>
