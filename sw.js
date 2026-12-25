@@ -1,5 +1,15 @@
-const CACHE='otoskor-v5';
-const ASSETS=['./','./index.html','./otoskor-engine.js','./otoskor-katalog.js','./manifest.json'];
+const CACHE='otoskor-v6';
+const ASSETS=['./','./index.html','./otoskor-engine.js','./otoskor-katalog.js','./otoskor-surum.js','./manifest.json',
+  './fonts/barlow-condensed-latin-700-normal.woff2',
+  './fonts/barlow-condensed-latin-ext-700-normal.woff2',
+  './fonts/barlow-latin-400-normal.woff2',
+  './fonts/barlow-latin-500-normal.woff2',
+  './fonts/barlow-latin-600-normal.woff2',
+  './fonts/barlow-latin-700-normal.woff2',
+  './fonts/barlow-latin-ext-400-normal.woff2',
+  './fonts/barlow-latin-ext-500-normal.woff2',
+  './fonts/barlow-latin-ext-600-normal.woff2',
+  './fonts/barlow-latin-ext-700-normal.woff2'];
 
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(ASSETS.map(a=>c.add(a).catch(()=>null)))));

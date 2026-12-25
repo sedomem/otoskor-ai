@@ -7,6 +7,8 @@ test('tek kalan değer kendisi dolar; benzin kendiliğinden dolmaz', () => {
   A.deepEqual(o, { vites: 'Otomatik', kasa: 'Hatchback/5', hacim: '1199', guc: '100' });
   A.equal(E.otomatik(V, yap(['model', '1.5 BlueHDi Active']), NOW).yakit, 'Dizel');
   A.deepEqual(E.otomatik(V, bos(), NOW), {});
+  A.deepEqual(E.otomatik(V, yap(['marka', 'Opel']), NOW), {}); // listede tek Opel var diye seri/model uydurulmaz
+  A.deepEqual(E.otomatik(V, yap(['marka', 'Opel'], ['seri', 'Vectra'], ['model', '1.6', true]), NOW), {});
 });
 test('LPG & benzin yalnız benzinli araca seçenek olur, dizele olmaz', () => {
   A.ok(adlar(yap(['marka', 'Peugeot'], ['seri', '208']), 'yakit').includes(E.LPG));

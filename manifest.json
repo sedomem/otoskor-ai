@@ -1,11 +1,11 @@
 {
   "name": "OtoSkor AI",
   "short_name": "OtoSkor",
-  "description": "İkinci el araç için yapay zeka destekli alım analizi (tahmindir, ekspertiz yerine geçmez)",
+  "description": "İkinci el araç almadan önce ön değerlendirme (tahmindir, ekspertiz yerine geçmez)",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#101b22",
-  "theme_color": "#101b22",
+  "background_color": "#0B1118",
+  "theme_color": "#0B1118",
   "orientation": "portrait",
   "id": "./",
   "icons": [

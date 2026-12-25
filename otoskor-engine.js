@@ -18,7 +18,7 @@
     toplamKmCeza: [[100000, 0], [200000, 2], [300000, 4]],
     yasCeza: [[8, 0], [15, 1.5], [25, 3]],
     // hasar beyanı -> risk puanı; kaporta şemasında ilk parçadan sonraki her parça ayrıca düşürür (tavan ağır basar)
-    hasar: { yok: 10, boya: 7.5, degisen: 5, agir: 0 }, parca: { boya: 0.5, degisen: 1, tavanBoya: 2, tavanDegisen: 3.5 }, cokParca: 4,
+    hasar: { yok: 10, boya: 7.5, degisen: 5, agir: 0 }, parca: { boya: 0.5, degisen: 1, tavanBoya: 2, tavanDegisen: 3.5 }, cokParca: 4, katalogTavan: 5,
     minIlan: 5, maksIlanGun: 60, tamKapsam: 60, onKapsam: 40
   };
   var SEV = { high: 3, medium: 2, low: 1 };
@@ -174,6 +174,12 @@
     var r = car.price / ref(m), s = interp(PARAM.fiyatEgri, r);
     return r < PARAM.supheliUcuz ? Math.min(s, 6) : s;
   }
+  /** Aynı sistemin (grup; yazılmadıysa şanzıman) kayıtlarından yalnız en ağırı sayılır; toplam düşüşün tavanı vardır. */
+  function katalogCeza(l) {
+    var g = {};
+    l.forEach(function (r) { var k = r.grup || (r.kapsam.sanziman && r.kapsam.sanziman.length ? 'sanziman' : r.id); g[k] = Math.max(g[k] || 0, SEV[r.siddet] * 1.5 * KAYNAK[r.kaynak_turu]); });
+    return Math.min(PARAM.katalogTavan, Object.keys(g).reduce(function (a, k) { return a + g[k]; }, 0));
+  }
   function evaluate(input) {
     var now = input.now; if (!isFinite(now)) throw new Error('now gerekli');
     var nc = normalizeCar(input.car, now), car = nc.car, m = input.market || null;
@@ -182,7 +188,7 @@
     rec.forEach(function (r) { if (r.tur === 'deger') S[r.alan] = r.puan; });
     // Risk yalnızca hasar beyanı ya da katalog kaydı varsa puanlanır: "kayıt bulunamadı" risksiz demek değildir.
     if (car.damage || sorun.length) {
-      var ceza = sorun.reduce(function (a, r) { return a + SEV[r.siddet] * 1.5 * KAYNAK[r.kaynak_turu]; }, 0);
+      var ceza = katalogCeza(sorun);
       S.risk = clamp((car.damage ? damageScore(car) : 7) - ceza, 0, 10);
     }
     var W = PARAM.agirlik, kaps = 0, top = 0, kF = 0, tF = 0, bil = [];
@@ -223,7 +229,7 @@
       kirilim: bil, kapsam: kaps, guven: { yuzde: guven, seviye: guven >= 70 ? 'yuksek' : guven >= 45 ? 'orta' : 'dusuk', detay: g },
       risk: risk, tavsiye: tavsiye, uyari: uyari, eksik: nc.eksik,
       dusuren: bil.filter(function (b) { return b.puan != null && b.puan < 5; }).sort(function (a, b) { return b.agirlik * (10 - b.puan) - a.agirlik * (10 - a.puan); }).map(function (b) { return b.k; }),
-      sorunlar: sorun.map(function (r) { return { id: r.id, baslik: r.baslik, aciklama: r.aciklama || '', siddet: r.siddet, durum: r.durum, kaynak: r.kaynak_adi, url: r.kaynak_url, tarih: r.guncelleme }; }),
+      sorunlar: sorun.map(function (r) { return { id: r.id, baslik: r.baslik, aciklama: r.aciklama || '', baslik_en: r.baslik_en || '', aciklama_en: r.aciklama_en || '', siddet: r.siddet, durum: r.durum, kaynak: r.kaynak_adi, url: r.kaynak_url, tarih: r.guncelleme }; }),
       pazarlik: pazarlik(car, m), adil: adil(m)
     };
   }
@@ -281,10 +287,11 @@
     if (GENEL[a]) return k.sort(function (x, y) { return GENEL[a].indexOf(x) - GENEL[a].indexOf(y); });
     return k.sort(function (x, y) { return x.localeCompare(y, 'tr', { numeric: true }); });
   }
-  /** Tek değer kaldıysa kendisi dolar. Benzinli araç sonradan LPG'li olabileceği için yakıt sorulur. */
+  /** Model listeden seçildiyse tek kalan değerler kendisi dolar (seri seçildiyse yalnız marka). Liste her sürümü içermediği için
+   *  model seçilmeden hiçbir şey varsayılmaz. Benzinli araç sonradan LPG'li olabileceği için yakıt sorulur. */
   function otomatik(V, d, now) {
-    var o = {}, l = uyanlar(V, d);
-    if (l.length && ALAN.some(function (a) { return d.s[a] && d.s[a] !== BILMEM; })) ALAN.forEach(function (a) {
+    var o = {}, l = uyanlar(V, d), var_ = function (a) { return d.s[a] && d.s[a] !== BILMEM && !(d.el && d.el[a]); };
+    if (l.length) (var_('model') ? ALAN : var_('seri') ? ['marka'] : []).forEach(function (a) {
       if (d.s[a]) return;
       var v = degerler(l, a, now);
       if (v.length === 1 && !(a === 'yakit' && v[0] === 'Benzin')) o[a] = v[0];

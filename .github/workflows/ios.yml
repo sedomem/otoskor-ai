@@ -89,7 +89,8 @@ jobs:
         run: |
           mkdir -p www
           cp index.html www/index.html
-          cp otoskor-engine.js otoskor-katalog.js www/
+          cp otoskor-engine.js otoskor-katalog.js otoskor-surum.js www/
+          cp -r fonts www/
           cp manifest.json www/ 2>/dev/null || true
           cp sw.js www/ 2>/dev/null || true
           cmp index.html www/index.html
