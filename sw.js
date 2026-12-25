@@ -1,4 +1,4 @@
-const CACHE='otoskor-v8';
+const CACHE='otoskor-v9';
 const ASSETS=['./','./index.html','./otoskor-engine.js','./otoskor-katalog.js','./otoskor-surum.js','./manifest.json',
   './fonts/barlow-condensed-latin-700-normal.woff2',
   './fonts/barlow-condensed-latin-ext-700-normal.woff2',

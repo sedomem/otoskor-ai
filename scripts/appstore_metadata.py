@@ -46,7 +46,7 @@ TR = {
 ARACI ÜÇ YOLLA EKLE
 • Fotoğraf: aracın başındayken çek, önerilen marka ve modeli kontrol et
 • Seçim: marka, seri, model, yıl, kilometre, vites, yakıt, kasa, motor hacmi ve gücü
-• İlan metni: metni yapıştır, bilgiler forma dolsun
+• İlan: linkini, metnini ya da ekran görüntüsünü ekle, bilgiler forma dolsun
 
 SONUÇTA NE VAR?
 • 10 üzerinden puan ve puanın hangi başlıklardan oluştuğu
@@ -71,7 +71,8 @@ GİZLİLİK
 Araç bilgilerin ve fotoğrafların, yalnızca onayınla yapay zekâ hizmetlerine gönderilir. Hesabını uygulama içinden silebilirsin: Ayarlar, Profil, Hesabı Sil.""",
     "whatsnew": """OtoSkor AI 1.1
 
-• Araç ekleme yenilendi: fotoğraf çek, listeden seç ya da ilan metnini yapıştır
+• Araç ekleme yenilendi: fotoğraf çek, listeden seç ya da ilanın linkini, metnini, ekran görüntüsünü ekle
+• Yalnız marka ve seriyle de sonuç: ne kadar bilgi girersen o kadar ayrıntı
 • Puan artık hesap motoruyla, 10 üzerinden ve başlık başlık veriliyor
 • Veri güveni göstergesi: sonucun ne kadar bilgiye dayandığını gör
 • Kilometreye göre ortalama piyasa fiyatı
@@ -90,7 +91,7 @@ EN = {
 ADD A CAR IN THREE WAYS
 • Photo: take a picture next to the car and confirm the suggested make and model
 • Pick: make, series, model, year, mileage, gearbox, fuel, body type, engine size and power
-• Listing text: paste it and the form is filled in
+• Listing: add its link, text or a screenshot and the form is filled in
 
 WHAT YOU GET
 • A score out of 10 and the parts it is made of
@@ -115,7 +116,7 @@ PRIVACY
 Vehicle details and photos are sent to AI services only with your consent. You can delete your account in the app: Settings, Profile, Delete Account.""",
     "whatsnew": """OtoSkor AI 1.1
 
-• New ways to add a car: take a photo, pick from a list or paste the listing text
+• New ways to add a car: take a photo, pick from a list or add a listing by link, text or screenshot
 • The score out of 10 now comes from a calculation engine, shown part by part
 • Data confidence: see how much information the result is based on
 • Average market price for the car's mileage
@@ -493,6 +494,25 @@ def submit():
     print(f"TAMAM: {VERSION} (derleme {build['attributes']['version']}) App Review'a gonderildi")
 
 
+def withdraw():
+    """Yalniz sirada bekleyen (incelemesi baslamamis) gonderimi geri ceker."""
+    app = get_app()
+    subs = api("GET", f"/v1/apps/{app}/reviewSubmissions?filter[platform]=IOS&filter[state]=WAITING_FOR_REVIEW,IN_REVIEW,CANCELING&limit=10")["data"]
+    if any(s["attributes"]["state"] == "IN_REVIEW" for s in subs):
+        sys.exit("Inceleme baslamis; geri cekilmedi.")
+    for s in subs:
+        if s["attributes"]["state"] == "WAITING_FOR_REVIEW":
+            api("PATCH", f"/v1/reviewSubmissions/{s['id']}", json=body("reviewSubmissions", {"canceled": True}, s["id"]))
+            print("geri cekme istendi")
+    for _ in range(40):
+        ver = next((v for v in get_versions(app) if v["attributes"]["versionString"] == VERSION), None)
+        if ver and vstate(ver) in EDITABLE:
+            print("TAMAM:", VERSION, "yeniden duzenlenebilir:", vstate(ver))
+            return
+        time.sleep(15)
+    sys.exit("Geri cekme henuz tamamlanmadi; durum moduyla bakin.")
+
+
 def status():
     app = get_app()
     for v in get_versions(app):
@@ -506,7 +526,7 @@ def status():
 
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "metin"
-    modes = {"kontrol": require_check, "durum": status, "metin": metadata, "submit": submit}
+    modes = {"kontrol": require_check, "durum": status, "metin": metadata, "submit": submit, "geri-cek": withdraw}
     if mode not in modes:
         sys.exit("mod gecersiz: " + mode + " (" + ", ".join(modes) + ")")
     modes[mode]()

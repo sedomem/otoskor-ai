@@ -312,11 +312,38 @@
     var s = hep.map(function (x) { return { ad: x, uygun: u.indexOf(x) >= 0 }; });
     return a === 'model' ? s.filter(function (x) { return x.uygun; }).concat(s.filter(function (x) { return !x.uygun; })) : s;
   }
+  /** Elle yazılan adın yazım hatasını düzeltir: tek ve belirgin en yakın ad varsa onu, yoksa '' döner. Rakamlı adlara ("208", "i20") dokunmaz. */
+  function yakinAd(x, liste) {
+    var w = norm(x), k = LAKAP[w] || w, iyi = 9, ad = '', cift = false;
+    liste.some(function (q) { if (norm(q) === k) { ad = q; return true; } return false; });
+    if (ad || /\d/.test(w) || w.length < 3) return ad;
+    liste.forEach(function (q) {
+      var enAz = 9;
+      [norm(q)].concat(Object.keys(LAKAP).filter(function (l) { return LAKAP[l] === norm(q); })).forEach(function (n) {
+        if (/\d/.test(n) || n.length < 4 || w[0] !== n[0]) return;
+        var m = uzaklik(w, n); if (m <= (Math.max(w.length, n.length) >= 6 ? 2 : 1)) enAz = Math.min(enAz, m);
+      });
+      if (enAz < iyi) { iyi = enAz; ad = q; cift = false; } else if (enAz < 9 && enAz === iyi) cift = true;
+    });
+    return cift ? '' : ad;
+  }
+  function uzaklik(a, b) { // düzenleme uzaklığı
+    var o = [], i, j; for (j = 0; j <= b.length; j++) o[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      var y = [i]; for (j = 1; j <= b.length; j++) y[j] = Math.min(o[j] + 1, y[j - 1] + 1, o[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      o = y;
+    }
+    return o[b.length];
+  }
   /** Seçimi uygular, yeni durumu döner. Aynı değere ikinci dokunuş ya da boş değer seçimi kaldırır. */
   function sec(V, d, a, x, elle) {
     var n = { s: {}, el: {} }, el = d.el || {}, sil = !x || (!elle && d.s[a] === x);
     if (!sil && x !== BILMEM && (a === 'marka' || a === 'seri')) { // ad sürüm listesinde varsa listedekini kullan, yoksa liste dışı say
       var r = V.filter(function (q) { return (a === 'marka' || !d.s.marka || d.s.marka === BILMEM || q.marka === d.s.marka) && norm(q[a]) === norm(x); })[0];
+      if (!r && elle) { // "Volksvagen", "Gof": bilinen ada düzeltilir; listede varsa listedeki kayıt kullanılır
+        var S = sozluk(V), y = yakinAd(x, a === 'marka' ? Object.keys(S) : S[d.s.marka] || []);
+        if (y) { x = y; r = V.filter(function (q) { return (a === 'marka' || q.marka === d.s.marka) && q[a] === y; })[0]; }
+      }
       elle = !r; if (r) x = r[a];
     }
     if (!sil) { n.s[a] = x; if (elle) n.el[a] = true; }

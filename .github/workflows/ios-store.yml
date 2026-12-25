@@ -4,6 +4,7 @@ name: iOS App Store metni ve ekranlar
 #   durum  : yalniz okur (surumler, derlemeler, gonderimler)
 #   metin  : 1.1 surumunu olusturur/gunceller: metin (tr+en), ekran goruntuleri, inceleme notu, kademeli yayin. GONDERMEZ.
 #   submit : en yeni islenmis 1.1 derlemesini baglar ve App Review'a GONDERIR.
+#   geri-cek : sirada bekleyen (incelemesi baslamamis) gonderimi geri ceker.
 # Canli surum hicbir modda degistirilmez.
 
 on:
@@ -12,7 +13,7 @@ on:
       mode:
         description: 'durum = bak, metin = hazirla, submit = App Review''a gonder'
         type: choice
-        options: [durum, metin, submit]
+        options: [durum, metin, submit, geri-cek]
         default: durum
         required: true
       build:
@@ -42,7 +43,7 @@ jobs:
         run: pip install requests pyjwt cryptography pillow
 
       - name: Check texts and screenshots (offline)
-        if: inputs.mode != 'durum'
+        if: inputs.mode == 'metin' || inputs.mode == 'submit'
         run: python3 scripts/appstore_metadata.py kontrol
 
       - name: App Store Connect

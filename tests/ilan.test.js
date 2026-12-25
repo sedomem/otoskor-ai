@@ -73,3 +73,10 @@ test('Mercedes ilanı: "Seri: E / Model: 200 Kompressor" E Serisi ve E 200 olara
   const r = E.parseListing('Marka: Mercedes - Benz\nSeri: E\nModel: 200 Kompressor Avantgarde\nYıl: 2001\nKilometre: 445.000 km\nVites tipi: Otomatik\nYakıt tipi: LPG & benzin\nFiyat: 645000 TL', V, NOW);
   A.equal(r.s.seri, 'E Serisi'); A.equal(r.s.model, 'E 200 Kompressor Avantgarde'); A.equal(r.s.yil, '2001'); A.equal(r.km, '445000'); A.equal(r.fiyat, '645000');
 });
+
+test('elle yazılan marka ve seride yazım hatası düzeltilir; tanınmayan ad olduğu gibi kalır', () => {
+  const yaz = (m, s) => { let d = E.sec(V, { s: {}, el: {} }, 'marka', m, true); d = E.sec(V, d, 'seri', s, true); return d.s.marka + ' ' + d.s.seri; };
+  A.equal(yaz('Volksvagen', 'Gof'), 'Volkswagen Golf'); A.equal(yaz('mersedes', 'C Serisi').split(' ')[0], 'Mercedes-Benz'); A.equal(yaz('hundai', 'tucsan'), 'Hyundai Tucson');
+  A.equal(yaz('renolt', 'megan'), 'Renault Megane'); A.equal(yaz('vw', 'pasat'), 'Volkswagen Passat'); A.equal(yaz('peugeot', '205'), 'Peugeot 205'); A.equal(yaz('Zort', 'X9000'), 'Zort X9000');
+  A.equal(yaz('Seat', 'Leon'), 'Seat Leon'); A.equal(yaz('Lancia', 'Ypsilon'), 'Lancia Ypsilon'); A.equal(yaz('Kia', 'Ray'), 'Kia Ray'); A.equal(yaz('Dacia', 'Solenza'), 'Dacia Solenza');
+});
